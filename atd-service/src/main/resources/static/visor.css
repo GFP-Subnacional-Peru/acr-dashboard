@@ -261,6 +261,13 @@ section { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .propuesta-red span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #8a6a12; }
 .propuesta-red b { display: block; font-size: 15px; margin: 2px 0; }
 .propuesta-red small { display: block; color: var(--gris); font-size: 12px; line-height: 1.35; }
+.propuesta-ia { border-color: #7eb6d9; background: #eef7fc; }
+.propuesta-ia i, .propuesta-ia span { color: #1a5f7a; }
+.ia-tray { margin: 10px 0 14px; }
+.ia-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow: auto; }
+.ia-lista .item { display: grid; grid-template-columns: 1fr auto; gap: 6px; text-align: left; }
+.ia-lista .item small { display: block; color: var(--gris); }
+.ia-lista .ops { display: flex; gap: 4px; }
 .nota { margin-top: 10px; padding: 10px 12px; background: var(--verde-fondo); border-left: 4px solid var(--verde); border-radius: 8px; font-size: 12.5px; line-height: 1.45; }
 .campo { margin-top: 12px; padding: 12px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; }
 .campo h3 { margin: 0 0 6px; font-size: 13.5px; }

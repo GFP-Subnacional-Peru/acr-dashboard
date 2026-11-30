@@ -1,5 +1,6 @@
 # Entorno local del servicio ATD.
 #   docker compose up -d --build            -> base PostGIS + API Java (http://localhost:8081)
+#   docker compose --profile ia up -d --build  -> también el motor IA (http://localhost:8000)
 #   powershell -File db/carga/migrar_gdb.ps1 -> carga las 3 GDB a la base
 name: atd
 
@@ -38,9 +39,27 @@ services:
       ATD_DRIVE_CARPETA: ${ATD_DRIVE_CARPETA:-}
       ATD_DRIVE_CREDENCIALES: ${ATD_DRIVE_CREDENCIALES:-}
       ATD_DRIVE_REFRESH_TOKEN: ${ATD_DRIVE_REFRESH_TOKEN:-}
+      # Vacío = motor apagado. Con el perfil ia: http://ia-engine:8000
+      ATD_IA_URL: ${ATD_IA_URL:-}
+      ATD_IA_TOKEN: ${ATD_IA_TOKEN:-}
+      ATD_IA_CRON: ${ATD_IA_CRON:--}
     ports:
       - "8081:8080"
     mem_limit: 512m
+
+  ia-engine:
+    profiles: ["ia"]
+    build: ./ml-service
+    environment:
+      ATD_IA_TOKEN: ${ATD_IA_TOKEN:-}
+      ATD_IA_MODELO: /app/models/checkpoints/mejor.pt
+      ATD_IA_CALIBRADOR: /app/models/fusion.joblib
+    volumes:
+      - ./ml-service/models:/app/models:ro
+      - ./ml-service/data/alerts:/app/data/alerts
+    ports:
+      - "8000:8000"
+    mem_limit: 3g
 
   gdal:
     image: ghcr.io/osgeo/gdal:ubuntu-small-latest

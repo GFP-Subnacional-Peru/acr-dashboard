@@ -1,0 +1,100 @@
+# Motor IA de alertas tempranas · Loreto (GFP Subnacional)
+# Rutas relativas a ml-service/. Coordenadas en EPSG:4326 salvo que diga otra cosa.
+
+proyecto: acr-atd-motor-ia
+semilla: 18
+
+aoi:
+  nombre: Cuenca media del río Nanay (oeste de Iquitos)
+  bbox: [-73.65, -3.95, -73.35, -3.65]   # oeste, sur, este, norte
+  crs_trabajo: EPSG:32718                # UTM 18S: toda la caja cae en la zona 18
+  resolucion_m: 10
+
+catalogo:
+  planetary_computer: https://planetarycomputer.microsoft.com/api/stac/v1
+  earth_search: https://earth-search.aws.element84.com/v1
+  coleccion: sentinel-2-l2a
+  nubes_max_escena: 60          # tope de eo:cloud_cover para entrar a la búsqueda
+  max_fechas_por_periodo: 6     # fechas más limpias que entran a la mediana
+
+# T1 y T2 caen en los mismos meses de vaciante (julio a setiembre) de años seguidos.
+# Así el nivel del río es comparable y una playa que emerge no se lee como pérdida.
+periodos:
+  T1: {desde: "2025-07-01", hasta: "2025-09-30"}
+  T2: {desde: "2026-07-01", hasta: "2026-09-30"}
+
+bandas:
+  orden: [B02, B03, B04, B08, B11, B12]
+  scl: SCL
+  alias_earth_search: {B02: blue, B03: green, B04: red, B08: nir, B11: swir16, B12: swir22, SCL: scl}
+
+indices: [NDVI, NDWI, MNDWI, NBR, BSI]
+
+nubes:
+  # Clases SCL que no se usan: 0 sin dato, 1 saturado, 3 sombra de nube,
+  # 8 nube de probabilidad media, 9 nube de probabilidad alta, 10 cirro.
+  scl_invalidas: [0, 1, 3, 8, 9, 10]
+  dilatacion_px: 3              # los bordes de nube contaminan 20-30 m alrededor
+
+clases:
+  0: Bosque/Vegetación
+  1: Agua/Ríos
+  2: Deforestación/Suelo desnudo
+  3: Minería aluvial/Dragas
+ignorar: 255
+
+etiquetas_debiles:
+  agua:   {mndwi_min: 0.10, ndvi_max: 0.20}
+  bosque: {ndvi_min: 0.65, mndwi_max: -0.30}
+  suelo:  {ndvi_max: 0.35, bsi_min: 0.00, mndwi_max: 0.05}
+  cambio:
+    ndvi_t1_min: 0.70           # en T1 tenía que haber bosque cerrado
+    d_ndvi_max: -0.25
+    d_nbr_max: -0.25
+  mineria:
+    distancia_rio_max_m: 1500   # pozas y relaves junto al cauce
+    rio_area_min_ha: 50         # componente de agua estable que cuenta como río
+    poza_area_max_ha: 5
+    relave_bsi_min: 0.10
+    relave_radio_m: 60
+    turbidez_z_min: 6.0         # z robusto del rojo sobre la mediana del propio río
+    turbidez_rojo_min: 0.04     # el Nanay es de aguas negras: rojo de fondo ~0,01-0,03
+  fluvial:
+    phi_max: 0.60               # sobre este índice de dinámica fluvial la pérdida queda sin etiqueta
+  etiquetas_reales: data/labels/etiquetas.geojson   # si existe, manda sobre las reglas
+
+fluvial:
+  lambda_m: 100                 # escala de decaimiento con la distancia al agua permanente
+  ocurrencia_permanente: 0.90
+  usar_jrc_gsw: true            # ocurrencia de agua 1984-2021 (Pekel et al. 2016) vía Planetary Computer
+
+parches:
+  lado: 256
+  solape: 64
+  min_validos: 0.60             # fracción mínima de píxeles con dato para guardar un parche
+  validacion: 0.20
+
+modelo:
+  arquitectura: Unet            # Unet | Linknet | DeepLabV3Plus
+  encoder: resnet34
+  pesos_encoder: imagenet       # imagenet | ninguno
+  canales: 11                   # 6 bandas + 5 índices
+
+entrenamiento:
+  epocas: 30
+  lote: 8
+  lr: 0.0003
+  peso_l2: 0.0001
+  trabajadores: 0
+  paciencia: 8
+  perdida: {dice: 1.0, focal: 1.0, gamma: 2.0}
+  checkpoint: models/checkpoints/mejor.pt
+
+inferencia:
+  lado: 256
+  solape: 64
+  prob_bosque_t1_min: 0.50
+  prob_cambio_min: 0.50         # P(cambio) = p1(bosque) · [p2(suelo) + p2(minería)]
+  mmu_ha: 0.5                   # 50 píxeles de 10 m
+  salida_raster: data/alerts/alertas_loreto.tif
+  salida_geojson: data/alerts/alertas_loreto.geojson

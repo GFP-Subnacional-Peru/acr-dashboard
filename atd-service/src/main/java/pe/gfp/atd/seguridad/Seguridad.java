@@ -61,6 +61,8 @@ public class Seguridad {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/login.html", "/login.css", "/img/**", "/docs/**", "/error", "/api/atd/salud").permitAll()
                 .requestMatchers("/", "/index.html", "/constatacion.html").authenticated()
+                // El motor IA cuesta CPU y descarga bandas: solo con sesión, antes del GET público.
+                .requestMatchers("/api/atd/ia/**", "/api/atd/alertas/*/ia").authenticated()
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/geometria").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/clasificacion").authenticated()

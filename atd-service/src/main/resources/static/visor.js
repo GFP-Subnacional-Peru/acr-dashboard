@@ -312,6 +312,20 @@
       fillOpacity: 0,
     },
   });
+  const capaIa = L.geoJSON(null, {
+    style: (f) => {
+      const e = f.properties?.estado;
+      return {
+        color: e === 'confirmada' ? '#2e7d32' : (e === 'descartada' ? '#9e9e9e' : '#0277bd'),
+        weight: 2, fillColor: '#4fc3f7', fillOpacity: e === 'descartada' ? 0.05 : 0.25,
+        dashArray: e === 'candidata' ? '4 4' : null,
+      };
+    },
+    onEachFeature: (f, l) => {
+      const p = f.properties || {};
+      l.bindTooltip(`${p.codigo || ''} · ${p.tipo || ''} · ${p.superficie_ha || '?'} ha`, { sticky: true });
+    },
+  });
   const marcas = new Map();
 
   function estiloAlerta(p, sel) {
@@ -1797,6 +1811,7 @@
   }
 
   let propuestasRed = null;
+  const ia = { activo: false, cache: {}, candidatas: null, capa: null };
   async function propuestasRedCargar() {
     if (propuestasRed) return propuestasRed;
     try {
@@ -1804,6 +1819,43 @@
       propuestasRed = r.ok ? await r.json() : {};
     } catch { propuestasRed = {}; }
     return propuestasRed;
+  }
+  async function iaEstado() {
+    try {
+      const r = await fetch(`${API}/ia/estado`, { cache: 'no-store' });
+      if (r.status === 401) { ia.activo = false; return ia; }
+      const d = await r.json();
+      ia.activo = !!d.activo;
+    } catch { ia.activo = false; }
+    const tray = $('cl-ia-tray');
+    if (tray) tray.hidden = !ia.activo;
+    return ia;
+  }
+  async function pintarIa(id, codigo) {
+    const box = $(id);
+    if (!box) return;
+    if (!ia.activo) { box.hidden = true; return; }
+    box.hidden = false;
+    const txt = box.querySelector('b');
+    const nota = box.querySelector('small');
+    if (txt) txt.textContent = 'Leyendo el par Sentinel…';
+    try {
+      if (!ia.cache[codigo]) ia.cache[codigo] = await api(`/alertas/${codigo}/ia`);
+      const s = ia.cache[codigo];
+      if (txt) {
+        txt.textContent = s.causa_probable
+          ? `${s.clase} · ${s.causa_probable} · ${s.nivel} · ${s.confianza} %`
+          : `${s.clase} · ${s.nivel} · ${s.confianza} %`;
+      }
+      if (nota) {
+        const avisos = (s.advertencias || []).join(' ');
+        nota.textContent = (s.calibrado ? 'Calibrada con el histórico validado. ' : 'Heurística (aún sin calibrar). ')
+          + (avisos || 'No reemplaza la decisión del especialista.');
+      }
+    } catch (e) {
+      if (txt) txt.textContent = 'Sin lectura del motor IA';
+      if (nota) nota.textContent = e.message || 'El motor no respondió para esta alerta.';
+    }
   }
   function pintarPropuesta(id, codigo) {
     const box = $(id);
@@ -1886,6 +1938,8 @@
     ponerUtmFoto(d.lat, d.lon, 'Centro de la alerta, en UTM. Si la foto trae ubicación, se reemplaza.');
     await propuestasRedCargar();
     pintarPropuesta('ev-red', codigo);
+    await iaEstado();
+    pintarIa('ev-ia', codigo);
     cargarFotos(codigo);
     const concl = d.conclusion || (d.estado === 'pendiente' ? 'Alerta pendiente de validación técnica: aún no tiene clasificación ni causal definitiva.' : null);
     $('ev-conclusion').hidden = !concl;
@@ -2444,8 +2498,72 @@
     enfocarAcr();
     $('cl-form').hidden = true;
     await propuestasRedCargar();
+    await iaEstado();
     renderCola();
   }
+
+  async function cargarCandidatasIa() {
+    const acr = $('cl-acr')?.value;
+    if (!acr || !ia.activo) return;
+    const geo = await api(`/ia/candidatas?acr=${acr}&estado=candidata`);
+    ia.candidatas = geo;
+    capaIa.clearLayers();
+    if (geo.features?.length) {
+      capaIa.addData(geo);
+      if (!mapa.hasLayer(capaIa)) capaIa.addTo(mapa);
+      capaIa.bringToFront();
+    }
+    const lista = $('cl-ia-lista');
+    if (!lista) return;
+    if (!geo.features?.length) {
+      lista.innerHTML = '<p class="ayuda">No hay candidatas pendientes en este ACR.</p>';
+      return;
+    }
+    lista.innerHTML = geo.features.map((f) => {
+      const p = f.properties;
+      return `<div class="item" data-id="${p.id}">
+        <span><strong>${esc(p.codigo)}</strong><small>${esc(p.tipo)} · ${num(p.superficie_ha)} ha · ${p.alerta_codigo ? 'cubre ' + esc(p.alerta_codigo) : 'sin alerta GeoBosques'}</small></span>
+        <span class="ops">
+          <button type="button" class="btn-sec" data-acc="ok" title="Confirmar">✓</button>
+          <button type="button" class="btn-sec" data-acc="no" title="Descartar">✕</button>
+        </span></div>`;
+    }).join('');
+    lista.querySelectorAll('.item').forEach((el) => {
+      const id = el.dataset.id;
+      const feat = geo.features.find((f) => String(f.properties.id) === id);
+      el.querySelector('strong').onclick = () => {
+        if (feat) mapa.flyToBounds(L.geoJSON(feat).getBounds(), { padding: [40, 40], maxZoom: 15 });
+      };
+      el.querySelector('[data-acc="ok"]').onclick = () => revisarCandidata(id, 'confirmada');
+      el.querySelector('[data-acc="no"]').onclick = () => revisarCandidata(id, 'descartada');
+    });
+  }
+
+  async function revisarCandidata(id, estado) {
+    const r = await fetch(`${API}/ia/candidatas/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': tokenCsrf() },
+      body: JSON.stringify({ estado }),
+    });
+    if (!r.ok) { toast('No se pudo actualizar la candidata'); return; }
+    toast(estado === 'confirmada' ? 'Candidata confirmada (sigue fuera de los KPI oficiales)' : 'Candidata descartada');
+    cargarCandidatasIa();
+  }
+
+  if ($('cl-ia-cargar')) $('cl-ia-cargar').onclick = () => cargarCandidatasIa().catch((e) => toast(e.message));
+  if ($('cl-ia-buscar')) $('cl-ia-buscar').onclick = async () => {
+    const acr = $('cl-acr')?.value;
+    if (!acr) return;
+    toast('Buscando candidatas propias… puede tardar varios minutos');
+    const r = await fetch(`${API}/ia/candidatas/importar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': tokenCsrf() },
+      body: JSON.stringify({ acr, dias: 30 }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(d.error || 'No se pudo lanzar la búsqueda'); return; }
+    toast(`Trabajo ${d.trabajo} en cola · se irán cargando al terminar`);
+  };
 
   function renderCola() {
     const cola = st.cl.cola;
@@ -2499,6 +2617,7 @@
     const previa = st.cl.hechas[codigo];
     const ya = p.estado === 'validada';
     await propuestasRedCargar();
+    await iaEstado();
     const lectura = !previa && !ya ? lecturaRed(codigo) : null;
     Object.assign(st.cl, {
       resultado: previa?.resultado || (ya ? p.resultado : null) || lectura?.resultado || null,
@@ -2511,6 +2630,7 @@
     $('cl-codigo').textContent = p.codigo;
     $('cl-codigo-nota').textContent = notaCodigo(p.codigo);
     pintarPropuesta('cl-red', codigo);
+    pintarIa('cl-ia', codigo);
     $('cl-sub').textContent = `${ha(p.superficie_ha)} · detectada el ${fecha(p.fecha_imagen)} · ${p.ambito === 'ZI' ? 'Zona de Influencia' : 'Dentro del ACR'}`;
     $('cl-cola').hidden = true; $('cl-cola-cab').hidden = true; $('cl-form').hidden = false;
     if ($('cl-guia')) $('cl-guia').open = false;

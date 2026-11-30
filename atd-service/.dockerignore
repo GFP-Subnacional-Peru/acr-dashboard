@@ -3,3 +3,8 @@ db/
 *.md
 .idea/
 .vscode/
+ml-service/
+.git/
+.gitignore
+.env
+*.log

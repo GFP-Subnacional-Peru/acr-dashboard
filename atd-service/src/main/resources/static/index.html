@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="/visor.css?v=20261109g">
+<link rel="stylesheet" href="/visor.css?v=20261130ia">
 <script>
   try { if (localStorage.getItem('atd-tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}
 </script>
@@ -265,6 +265,14 @@
             <small>Lectura automática del recorte Sentinel. No reemplaza la clasificación del especialista.</small>
           </div>
         </aside>
+        <aside class="propuesta-red propuesta-ia" id="ev-ia" hidden>
+          <i class="fas fa-brain"></i>
+          <div>
+            <span>Sugerencia del motor IA</span>
+            <b id="ev-ia-txt"></b>
+            <small id="ev-ia-nota">Lee el par Sentinel y propone clase y causa. Guardar sigue siendo tu decisión.</small>
+          </div>
+        </aside>
         <div class="campo" id="ev-campo">
           <h3><i class="fas fa-camera"></i> Constatación</h3>
           <p class="ayuda">Registro de campo. No es obligatorio para cerrar la fotointerpretación. Si hay evidencia, aquí se ve el equipo del ACR.</p>
@@ -335,6 +343,15 @@
         <select id="cl-mes" aria-label="Periodo"></select>
       </div>
       <div id="cl-ultimo" class="nota" hidden></div>
+      <div class="tarjeta ia-tray" id="cl-ia-tray" hidden>
+        <h3><i class="fas fa-brain"></i> Candidatas propias (IA)</h3>
+        <p class="ayuda">Polígonos que el motor encontró sin pasar por GeoBosques. No entran a los indicadores oficiales hasta que las revises.</p>
+        <div class="fila-btn">
+          <button class="btn-sec" type="button" id="cl-ia-cargar"><i class="fas fa-layer-group"></i> Ver en el mapa</button>
+          <button class="btn-sec" type="button" id="cl-ia-buscar"><i class="fas fa-satellite-dish"></i> Buscar en este ACR</button>
+        </div>
+        <div id="cl-ia-lista" class="ia-lista"></div>
+      </div>
       <div id="cl-cola-cab" class="cola-cab"></div>
       <div class="cola" id="cl-cola"></div>
 
@@ -347,6 +364,14 @@
                 <span>Propuesta de la red</span>
                 <b id="cl-red-txt"></b>
                 <small>Sugerencia para esta alerta. Guardar sigue siendo la decisión del especialista.</small>
+              </div>
+            </aside>
+            <aside class="propuesta-red propuesta-ia" id="cl-ia" hidden>
+              <i class="fas fa-brain"></i>
+              <div>
+                <span>Sugerencia del motor IA</span>
+                <b id="cl-ia-txt"></b>
+                <small id="cl-ia-nota">No reemplaza la clasificación. Confirma o corrige abajo.</small>
               </div>
             </aside>
           </div>
@@ -489,6 +514,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
-<script src="/visor.js?v=20261124d"></script>
+<script src="/visor.js?v=20261130ia"></script>
 </body>
 </html>

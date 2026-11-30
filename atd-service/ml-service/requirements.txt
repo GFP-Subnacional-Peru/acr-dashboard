@@ -1,0 +1,25 @@
+# Motor IA · Python 3.12. Torch CPU se instala aparte (Dockerfile / README).
+affine==3.0.1
+albumentations==2.0.8
+fastapi==0.165.0
+geopandas==1.2.0
+joblib==1.6.0
+numpy==2.5.4
+pillow==13.0.0
+planetary-computer==1.0.0
+psycopg[binary]==3.3.9
+pydantic==2.14.4
+pymupdf==2.2
+pyproj==3.8.0
+pystac-client==0.9.1
+pyyaml==6.0.4
+rasterio==1.5.2
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+segmentation-models-pytorch==0.6.0
+shapely==2.2.0
+timm==1.0.31
+torchgeo==0.10.1
+tqdm==4.70.1
+uvicorn[standard]==0.55.0

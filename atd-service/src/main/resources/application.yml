@@ -59,6 +59,14 @@ atd:
     editor:
       usuario: ${ATD_USUARIO_EDITOR:editor1}
       clave: ${ATD_CLAVE_EDITOR:}
+  # Motor IA (servicio ia-engine). Vacío = apagado: el visor no muestra sugerencias ni candidatas.
+  ia:
+    url: ${ATD_IA_URL:}
+    token: ${ATD_IA_TOKEN:}
+    cron: ${ATD_IA_CRON:-}
+    region: ${ATD_IA_REGION:loreto}
+    dias: ${ATD_IA_DIAS:30}
+    sentinel1: ${ATD_IA_SENTINEL1:false}
   # Drive empresarial (unidad compartida). Vacío = las fotos siguen en la base.
   drive:
     carpeta: ${ATD_DRIVE_CARPETA:}
