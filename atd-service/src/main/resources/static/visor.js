@@ -2024,7 +2024,7 @@
     document.querySelector('.rail-btn[data-modo="clasificar"]').hidden = !s.ingresado;
     const rol = $('cl-rol');
     if (rol) rol.hidden = editor;
-    $('btn-entrar').hidden = !!s.ingresado;
+    $('btn-entrar').hidden = true;
     $('rail-usuario').hidden = !s.ingresado;
     if (s.ingresado) {
       $('usr-inicial').textContent = (s.usuario || '?').charAt(0);

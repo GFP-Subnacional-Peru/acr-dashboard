@@ -60,7 +60,9 @@ public class Seguridad {
         http
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/login.html", "/login.css", "/img/**", "/docs/**", "/error", "/api/atd/salud").permitAll()
-                .requestMatchers("/", "/index.html", "/constatacion.html").authenticated()
+                // El visor se abre desde la bienvenida, sin contraseña. Clasificar y guardar siguen con sesión.
+                .requestMatchers("/index.html", "/constatacion.html").permitAll()
+                .requestMatchers("/").authenticated()
                 // El motor IA cuesta CPU y descarga bandas: solo con sesión, antes del GET público.
                 .requestMatchers("/api/atd/ia/**", "/api/atd/alertas/*/ia").authenticated()
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
