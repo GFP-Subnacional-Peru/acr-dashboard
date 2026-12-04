@@ -60,19 +60,19 @@ public class Seguridad {
         http
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/login.html", "/login.css", "/img/**", "/docs/**", "/error", "/api/atd/salud").permitAll()
-                // El visor se abre desde la bienvenida, sin contraseña. Clasificar y guardar siguen con sesión.
+                // La bienvenida abre el visor sin contraseña. Clasificar, el polígono, las fotos y el equipo quedan usables.
                 .requestMatchers("/index.html", "/constatacion.html").permitAll()
                 .requestMatchers("/").authenticated()
                 // El motor IA cuesta CPU y descarga bandas: solo con sesión, antes del GET público.
                 .requestMatchers("/api/atd/ia/**", "/api/atd/alertas/*/ia").authenticated()
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
-                .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/geometria").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/clasificacion").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/atd/alertas/*/geometria").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/atd/alertas/*/foto").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/atd/alertas/*/foto/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/atd/responsables").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/atd/responsables/*").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/geometria").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/clasificacion").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/atd/alertas/*/geometria").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/atd/alertas/*/foto").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/atd/alertas/*/foto/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/atd/responsables").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/atd/responsables/*").permitAll()
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login.html")

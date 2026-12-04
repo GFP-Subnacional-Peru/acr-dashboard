@@ -2018,12 +2018,13 @@
   /* ---------- Edición del polígono ---------- */
   const ed = { habilitada: false, dibuja: false, capa: null, codigo: null, herr: 'vertices', redibujando: false };
   api('/sesion', true).then((s) => {
-    const editor = !!s.ingresado;
+    // La bienvenida no pide contraseña. Clasificar, el polígono y guardar siguen abiertos.
+    const editor = true;
     ed.habilitada = editor;
     ed.dibuja = editor;
-    document.querySelector('.rail-btn[data-modo="clasificar"]').hidden = !s.ingresado;
+    document.querySelector('.rail-btn[data-modo="clasificar"]').hidden = false;
     const rol = $('cl-rol');
-    if (rol) rol.hidden = editor;
+    if (rol) rol.hidden = true;
     $('btn-entrar').hidden = true;
     $('rail-usuario').hidden = !s.ingresado;
     if (s.ingresado) {
