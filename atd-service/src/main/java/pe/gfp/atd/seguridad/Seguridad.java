@@ -63,7 +63,8 @@ public class Seguridad {
                 // La bienvenida abre el visor sin contraseña. Clasificar, el polígono, las fotos y el equipo quedan usables.
                 .requestMatchers("/index.html", "/constatacion.html").permitAll()
                 .requestMatchers("/").authenticated()
-                // El motor IA cuesta CPU y descarga bandas: solo con sesión, antes del GET público.
+                // La capa del mapa lee las alertas propias. Lanzar el motor y sugerir causa siguen con sesión.
+                .requestMatchers(HttpMethod.GET, "/api/atd/ia/candidatas").permitAll()
                 .requestMatchers("/api/atd/ia/**", "/api/atd/alertas/*/ia").authenticated()
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/geometria").permitAll()

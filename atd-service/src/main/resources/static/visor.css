@@ -201,7 +201,7 @@ section { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 
 /* Comparador antes / después */
 .comparador { position: relative; border-radius: var(--radio); overflow: hidden; aspect-ratio: 1; background: #10140f; user-select: none; margin-top: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
-.comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; image-rendering: auto; }
+.comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; image-rendering: auto; }
 .comparador .antes { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
 .comparador .contorno { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .comparador .contorno path { fill: none; stroke: #ffb300; stroke-width: 2.4px; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.85)); }
@@ -331,6 +331,7 @@ body.sin-panel #mapa { left: 72px; }
 .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .sw-alerta { background: conic-gradient(var(--rojo) 0 25%, var(--azul) 0 50%, var(--gris-alerta) 0 75%, var(--naranja) 0); }
 .sw-geob { background: linear-gradient(135deg, #ff00c5 50%, #0066ff 50%); }
+.sw-gfp { border: 2px dashed #0d47a1; background: rgba(13, 71, 161, .22); }
 .sw-gfw { background: #e31a1c; }
 .sw-lim { border: 2px solid #2ecc40; }
 .s2-2026 { filter: contrast(1.9) brightness(.78) saturate(1.5); }
@@ -416,7 +417,7 @@ dialog .mb-sel { width: 100%; border: 1.5px solid var(--linea); border-radius: 1
 .ref-auto { margin-top: 4px; }
 .marco { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: #10140f; aspect-ratio: 1; cursor: zoom-in; }
 .marco::after { content: "\f00e"; font: 900 10px "Font Awesome 6 Free"; position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; }
-.marco img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.marco img { width: 100%; height: 100%; object-fit: fill; display: block; }
 .marco .contorno { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .marco .contorno path { fill: none; stroke: #ffb300; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 0 1px #000); }
 .marco figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 4px 6px; background: rgba(0,0,0,.66); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .03em; line-height: 1.25; }

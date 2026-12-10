@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="/visor.css?v=20261130ia">
+<link rel="stylesheet" href="/visor.css?v=20261210par">
 <script>
   try { if (localStorage.getItem('atd-tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}
 </script>
@@ -150,6 +150,7 @@
           <label class="mb-check"><input type="checkbox" id="f-c-alertas" checked> Centros de alerta</label>
           <label class="mb-check"><input type="checkbox" id="f-c-propuesta"> Contorno automático · Loreto</label>
           <label class="mb-check"><input type="checkbox" id="f-c-geob"> ATD GeoBosques 2026 <small>(oficial, en vivo)</small></label>
+          <label class="mb-check"><input type="checkbox" id="f-c-gfp" checked> Alertas GFP Subnacional <small>(propias, entre fechas Sentinel)</small></label>
           <label class="mb-check"><input type="checkbox" id="f-c-gfw"> GFW · perturbación 2026 <small>(enero a hoy, ACR y zona de influencia)</small></label>
           <label class="mb-check"><input type="checkbox" id="f-c-limites" checked> Límites ACR / ZI</label>
           <label class="mb-check"><input type="checkbox" id="f-c-exa"> Cuadrícula EXA</label>
@@ -344,8 +345,8 @@
       </div>
       <div id="cl-ultimo" class="nota" hidden></div>
       <div class="tarjeta ia-tray" id="cl-ia-tray" hidden>
-        <h3><i class="fas fa-brain"></i> Candidatas propias (IA)</h3>
-        <p class="ayuda">Polígonos que el motor encontró sin pasar por GeoBosques. No entran a los indicadores oficiales hasta que las revises.</p>
+        <h3><i class="fas fa-layer-group"></i> Alertas GFP Subnacional</h3>
+        <p class="ayuda">Capa propia, entre fechas de Sentinel. No entra al conteo de GeoBosques. La persona las revisa una por una.</p>
         <div class="fila-btn">
           <button class="btn-sec" type="button" id="cl-ia-cargar"><i class="fas fa-layer-group"></i> Ver en el mapa</button>
           <button class="btn-sec" type="button" id="cl-ia-buscar"><i class="fas fa-satellite-dish"></i> Buscar en este ACR</button>
@@ -418,6 +419,7 @@
     <label><input type="checkbox" id="c-poli" checked> <i class="sw sw-poli"></i> Perturbación (polígono rojo)</label>
     <label><input type="checkbox" id="c-alertas" checked> <i class="sw sw-alerta"></i> Centros de alerta</label>
     <label><input type="checkbox" id="c-geob"> <i class="sw sw-geob"></i> <span>ATD GeoBosques 2026 <small>oficial, en vivo</small></span></label>
+    <label><input type="checkbox" id="c-gfp" checked> <i class="sw sw-gfp"></i> <span>Alertas GFP Subnacional <small>propias, entre fechas Sentinel</small></span></label>
     <label><input type="checkbox" id="c-gfw"> <i class="sw sw-gfw"></i> <span>GFW · perturbación 2026 <small>enero a hoy, ACR y zona de influencia</small></span></label>
     <label><input type="checkbox" id="c-limites" checked> <i class="sw sw-lim"></i> Límites ACR / ZI</label>
     <label><input type="checkbox" id="c-exa"> <i class="sw sw-exa"></i> Cuadrícula EXA</label>
@@ -452,6 +454,7 @@
   <div><i style="background:#fb8c00"></i><span>Pendiente</span></div>
   <div><i class="punto" style="background:#fb8c00"></i><span>Centro de la alerta</span></div>
   <div><i class="borde punteado" style="border-color:#e8b931"></i><span>Contorno automático</span></div>
+  <div class="ley-gfp"><i class="borde punteado" style="border-color:#0d47a1"></i><span>Alertas GFP Subnacional</span></div>
   <p class="ley-grupo">Territorio</p>
   <div><i class="borde" style="border-color:#2ecc40"></i><span>ACR</span></div>
   <div><i class="borde" style="border-color:#b0b6ba"></i><span>Zona de influencia</span></div>
@@ -514,6 +517,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
-<script src="/visor.js?v=20261204b"></script>
+<script src="/visor.js?v=20261210par"></script>
 </body>
 </html>

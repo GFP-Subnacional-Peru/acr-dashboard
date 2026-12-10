@@ -32,7 +32,7 @@ public class SentinelCatalogo {
     private static final String STAC = "https://earth-search.aws.element84.com/v1/search";
     private static final String TITILER = "https://titiler.xyz/cog/bbox/";
     private static final int MAX_DIAS = 120;
-    private static final int MAX_FECHAS = 12;
+    private static final int MAX_FECHAS = 24;
     private static final double RADIO = 0.012;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
@@ -62,7 +62,7 @@ public class SentinelCatalogo {
             cuerpo.put("datetime", desde + "T00:00:00Z/" + hasta + "T23:59:59Z");
             cuerpo.putObject("query").putObject("eo:cloud_cover").put("lte", tope);
             cuerpo.putArray("sortby").addObject().put("field", "properties.datetime").put("direction", "desc");
-            cuerpo.put("limit", 40);
+            cuerpo.put("limit", 80);
 
             HttpRequest req = HttpRequest.newBuilder(URI.create(STAC))
                     .timeout(Duration.ofSeconds(25))
@@ -115,11 +115,12 @@ public class SentinelCatalogo {
                     mini,
                     recorte,
                     oeste, sur, este, norte));
-            if (porFecha.size() >= MAX_FECHAS) {
-                break;
-            }
         }
         List<EscenaLibre> lista = new ArrayList<>(porFecha.values());
+        lista.sort(Comparator.comparingDouble(EscenaLibre::nubes));
+        if (lista.size() > MAX_FECHAS) {
+            lista = new ArrayList<>(lista.subList(0, MAX_FECHAS));
+        }
         lista.sort(Comparator.comparing(EscenaLibre::fecha).reversed());
         return lista;
     }

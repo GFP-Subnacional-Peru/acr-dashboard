@@ -321,8 +321,8 @@ public class ReportePdf {
         PdfPCell c;
         if (e == null) {
             c = sinBorde(new Phrase(izquierda
-                    ? "Sin escena anterior con nubes de hasta 30 %"
-                    : "Sin escena posterior con nubes de hasta 30 %",
+                    ? "Sin escena anterior de Sentinel-2 en la ventana"
+                    : "Sin escena posterior de Sentinel-2 en la ventana",
                     fuente(7, false, Color.GRAY)));
             c.setHorizontalAlignment(Element.ALIGN_CENTER);
         } else {

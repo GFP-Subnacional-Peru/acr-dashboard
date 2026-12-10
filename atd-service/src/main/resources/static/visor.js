@@ -323,7 +323,9 @@
     },
     onEachFeature: (f, l) => {
       const p = f.properties || {};
-      l.bindTooltip(`${p.codigo || ''} · ${p.tipo || ''} · ${p.superficie_ha || '?'} ha`, { sticky: true });
+      const ventana = p.t2 ? ` · Sentinel ${p.t2}` : '';
+      const revision = p.estado === 'confirmada' ? 'revisada' : 'en revisión';
+      l.bindTooltip(`Alertas GFP Subnacional · ${p.codigo || ''} · ${p.superficie_ha || '?'} ha · ${revision}${ventana}`, { sticky: true });
     },
   });
   const marcas = new Map();
@@ -426,6 +428,7 @@
     if (!verProp && mapa.hasLayer(capaPropuesta)) mapa.removeLayer(capaPropuesta);
     capaAlertas.bringToFront();
     if (mapa.hasLayer(capaPuntos)) capaPuntos.bringToFront();
+    if (mapa.hasLayer(capaIa)) capaIa.bringToFront();
   }
   mapa.on('zoomend', ajustarPuntos);
 
@@ -727,6 +730,50 @@
     if ($('f-c-geob')) $('f-c-geob').checked = e.target.checked;
     if (e.target.checked) { geobosques.addTo(mapa); toast('GeoBosques 2026: magenta = última semana, azul = acumulado del año'); } else mapa.removeLayer(geobosques);
   };
+  function acrsParaGfp() {
+    if (st.modo === 'clasificar' && st.acr && String(st.acr).startsWith('ACR_')) return [st.acr];
+    const uno = acrDeReferencia();
+    if (uno) return [uno];
+    if (st.region) return acrsDeRegion(st.region).map((t) => t.codigo);
+    return st.territorios.filter((t) => t.tipo === 'ACR').map((t) => t.codigo);
+  }
+  let gfpN = 0;
+  async function verCapaGfp(prender, avisar) {
+    document.querySelectorAll('.ley-gfp').forEach((nodo) => { nodo.hidden = !prender; });
+    if ($('c-gfp')) $('c-gfp').checked = prender;
+    if ($('f-c-gfp')) $('f-c-gfp').checked = prender;
+    if (!prender) {
+      capaIa.clearLayers();
+      if (mapa.hasLayer(capaIa)) mapa.removeLayer(capaIa);
+      return;
+    }
+    const yo = ++gfpN;
+    const acrs = acrsParaGfp();
+    const feats = [];
+    for (const acr of acrs) {
+      try {
+        const geo = await api(`/ia/candidatas?acr=${encodeURIComponent(acr)}`);
+        (geo.features || []).forEach((f) => {
+          if (f.properties?.estado !== 'descartada') feats.push(f);
+        });
+      } catch { /* un ACR sin lectura no apaga la capa */ }
+      if (yo !== gfpN) return;
+    }
+    capaIa.clearLayers();
+    if (feats.length) {
+      capaIa.addData({ type: 'FeatureCollection', features: feats });
+      if (!mapa.hasLayer(capaIa)) capaIa.addTo(mapa);
+      capaIa.bringToFront();
+    } else if (mapa.hasLayer(capaIa)) {
+      mapa.removeLayer(capaIa);
+    }
+    if (avisar) {
+      toast(feats.length
+        ? `${feats.length} en Alertas GFP Subnacional. No suman al conteo de GeoBosques.`
+        : 'Alertas GFP Subnacional queda en la leyenda. En este territorio todavía no hay polígonos.');
+    }
+  }
+  if ($('c-gfp')) $('c-gfp').onchange = (e) => verCapaGfp(e.target.checked, true);
   mapa.createPane('gfw');
   mapa.getPane('gfw').style.zIndex = 250;
   mapa.getPane('gfw').style.pointerEvents = 'none';
@@ -1022,6 +1069,7 @@
     st.acr = null;
     await cargarLimitesRegion(st.region);
     await cargarPeriodosRegion();
+    if ($('c-gfp')?.checked) verCapaGfp(true, false);
   }
 
   async function alCambiarAcr() {
@@ -1030,6 +1078,7 @@
     else if (st.region) await cargarLimitesRegion(st.region);
     const uno = st.acr || acrsDeRegion(st.region)[0]?.codigo;
     st.periodos = st.periodosPorAcr[uno] || [];
+    if ($('c-gfp')?.checked) verCapaGfp(true, false);
   }
 
   function filtroExtra() {
@@ -1316,6 +1365,7 @@
   $('f-c-poli').onchange = (e) => { $('c-poli').checked = e.target.checked; $('c-poli').onchange(e); };
   if ($('f-c-propuesta')) $('f-c-propuesta').onchange = (e) => { $('c-propuesta').checked = e.target.checked; $('c-propuesta').onchange(); };
   $('f-c-geob').onchange = (e) => { $('c-geob').checked = e.target.checked; $('c-geob').onchange(e); };
+  if ($('f-c-gfp')) $('f-c-gfp').onchange = (e) => { if ($('c-gfp')) { $('c-gfp').checked = e.target.checked; $('c-gfp').onchange(e); } };
   if ($('f-c-gfw')) $('f-c-gfw').onchange = (e) => { $('c-gfw').checked = e.target.checked; $('c-gfw').onchange(e); };
   $('f-c-limites').onchange = (e) => { $('c-limites').checked = e.target.checked; $('c-limites').onchange(e); };
   $('f-base').onchange = () => {
@@ -1665,9 +1715,48 @@
     return [sw.x, sw.y, ne.x, ne.y];
   }
 
+  /** Mismo recuadro cuadrado para el antes y el después, con margen alrededor del polígono. */
+  function cajaComun(geom) {
+    const coords = [];
+    const caminar = (n) => {
+      if (Array.isArray(n) && typeof n[0] === 'number') coords.push(n);
+      else if (Array.isArray(n)) n.forEach(caminar);
+    };
+    caminar(geom?.coordinates);
+    if (!coords.length) return null;
+    let o = Infinity; let s = Infinity; let e = -Infinity; let n = -Infinity;
+    coords.forEach(([lon, lat]) => {
+      o = Math.min(o, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat);
+    });
+    const padLon = Math.max((e - o) * 0.6, 0.002);
+    const padLat = Math.max((n - s) * 0.6, 0.002);
+    o -= padLon; e += padLon; s -= padLat; n += padLat;
+    const sw = L.CRS.EPSG3857.project(L.latLng(s, o));
+    const ne = L.CRS.EPSG3857.project(L.latLng(n, e));
+    const cx = (sw.x + ne.x) / 2;
+    const cy = (sw.y + ne.y) / 2;
+    const lado = Math.max(ne.x - sw.x, ne.y - sw.y);
+    return [cx - lado / 2, cy - lado / 2, cx + lado / 2, cy + lado / 2];
+  }
+
+  function mismaCaja(a, b) {
+    if (!a || !b || a.length !== 4 || b.length !== 4) return false;
+    return a.every((v, i) => Math.abs(v - b[i]) < 2);
+  }
+
+  function urlDelPar(esc, caja) {
+    const rec = esc?.recorte || '';
+    const q = rec.indexOf('url=');
+    if (!caja || q < 0) return rec;
+    const cog = decodeURIComponent(rec.slice(q + 4));
+    const sw = L.CRS.EPSG3857.unproject(L.point(caja[0], caja[1]));
+    const ne = L.CRS.EPSG3857.unproject(L.point(caja[2], caja[3]));
+    return `https://titiler.xyz/cog/bbox/${sw.lng},${sw.lat},${ne.lng},${ne.lat}.png?coord-crs=epsg:4326&width=512&height=512&url=${encodeURIComponent(cog)}`;
+  }
+
   function elegirReferencia(lista, ancla, sentido) {
     const anclaMs = Date.parse(`${ancla}T00:00:00Z`);
-    const con = (lista || []).filter((e) => e && (e.recorte || e.miniatura) && e.fecha);
+    const con = (lista || []).filter((e) => e && e.fecha);
     const lado = con.filter((e) => {
       const delta = (Date.parse(`${e.fecha}T00:00:00Z`) - anclaMs) / 86400000;
       return sentido === 'antes' ? delta <= -8 : delta >= 0;
@@ -1676,8 +1765,12 @@
       const delta = (Date.parse(`${e.fecha}T00:00:00Z`) - anclaMs) / 86400000;
       return sentido === 'antes' ? delta < 0 : delta >= 0;
     });
-    const pool = pool0.filter((e) => Number(e.nubes) <= 30);
+    const claras = pool0.filter((e) => Number(e.nubes) <= 30);
+    const pool = (claras.length ? claras : pool0).slice();
     pool.sort((a, b) => {
+      const ca = Number(a.nubes) <= 30 ? 0 : 1;
+      const cb = Number(b.nubes) <= 30 ? 0 : 1;
+      if (ca !== cb) return ca - cb;
       if (Math.abs(Number(a.nubes) - Number(b.nubes)) > 10) return Number(a.nubes) - Number(b.nubes);
       const da = Math.abs(Date.parse(`${a.fecha}T00:00:00Z`) - anclaMs);
       const db = Math.abs(Date.parse(`${b.fecha}T00:00:00Z`) - anclaMs);
@@ -1686,21 +1779,24 @@
     return pool[0] || null;
   }
 
-  function ponerReferenciaMapa(escena) {
+  function ponerReferenciaMapa(esc, caja) {
     quitarBusquedaMapa();
-    if (!escena?.recorte) return;
+    const src = urlDelPar(esc, caja);
+    if (!src) return;
     if (!mapa.getPane('referencia')) {
       const pane = mapa.createPane('referencia');
       pane.style.zIndex = 340;
       pane.style.pointerEvents = 'none';
     }
-    const bounds = L.latLngBounds([escena.sur, escena.oeste], [escena.norte, escena.este]);
-    capaBusqueda = L.imageOverlay(escena.recorte, bounds, { pane: 'referencia', opacity: 0.92, interactive: false }).addTo(mapa);
+    const sw = L.CRS.EPSG3857.unproject(L.point(caja[0], caja[1]));
+    const ne = L.CRS.EPSG3857.unproject(L.point(caja[2], caja[3]));
+    const bounds = L.latLngBounds(sw, ne);
+    capaBusqueda = L.imageOverlay(src, bounds, { pane: 'referencia', opacity: 0.92, interactive: false }).addTo(mapa);
     if (!mapa.getBounds().intersects(bounds)) mapa.flyToBounds(bounds, { ...encuadre(24), maxZoom: 16 });
     const fija = $('escena-fija');
     if (fija) {
       fija.hidden = false;
-      fija.textContent = `Referencia · después · ${fecha(escena.fecha)} · Sentinel-2`;
+      fija.textContent = `Referencia · después · ${fecha(esc.fecha)} · Sentinel-2`;
     }
   }
 
@@ -1711,59 +1807,59 @@
       if (espera) espera.innerHTML = '<i class="fas fa-cloud-sun"></i>Aún no hay un par guardado para el reporte. Puede buscar otra fecha abajo.';
       return;
     }
-    const desdeAntes = sumarDiasIso(ancla, -75);
+    const desdeAntes = sumarDiasIso(ancla, -120);
     const hastaAntes = sumarDiasIso(ancla, -1);
-    const hastaDespues = sumarDiasIso(ancla, 25);
+    const hoy = new Date().toISOString().slice(0, 10);
+    const hastaPedido = sumarDiasIso(ancla, 60);
+    const hastaDespues = hastaPedido < hoy ? hastaPedido : (hoy < ancla ? ancla : hoy);
+    const cajaPx = cajaComun(geom);
     try {
       const [ra, rd] = await Promise.all([
-        api(`/alertas/${codigo}/sentinel?desde=${desdeAntes}&hasta=${hastaAntes}&maxNubes=30`),
-        api(`/alertas/${codigo}/sentinel?desde=${ancla}&hasta=${hastaDespues}&maxNubes=30`),
+        api(`/alertas/${codigo}/sentinel?desde=${desdeAntes}&hasta=${hastaAntes}&maxNubes=80`),
+        api(`/alertas/${codigo}/sentinel?desde=${ancla}&hasta=${hastaDespues}&maxNubes=80`),
       ]);
       if (!cont.isConnected) return;
       const a = elegirReferencia(ra.escenas, ancla, 'antes');
       const b = elegirReferencia(rd.escenas, ancla, 'despues');
       if (!a && !b) {
-        if (espera) espera.innerHTML = '<i class="fas fa-cloud-sun"></i>No hay escena Sentinel-2 con nubosidad de hasta 30 % en ese periodo. Puede buscar otra fecha abajo.';
+        if (espera) espera.innerHTML = '<i class="fas fa-cloud-sun"></i>No hay escena Sentinel-2 en ese periodo. Puede buscar otra fecha abajo.';
         return;
       }
       const marco = (esc, rotulo) => marcoImagen(
         `${rotulo}<small>${fecha(esc.fecha)} · ${num(esc.nubes, 0)} % nubes</small>`,
-        esc.recorte || esc.miniatura,
+        urlDelPar(esc, cajaPx),
         rotulo,
         geom,
-        recorte3857(esc),
+        cajaPx,
       );
       const caja = document.createElement('div');
       caja.className = 'ref-auto';
       const notaClic = (a && b) ? ' Clic en una imagen para abrir el deslizador.' : '';
-      caja.innerHTML = `<p class="sensor-nota">Referencia automática con nubosidad de hasta 30 %. Antes es una escena anterior a la detección. Después es una escena de ese día o de los siguientes. Este par, con su fecha y su código, es el que entra al reporte.${notaClic}</p>
+      caja.innerHTML = `<p class="sensor-nota">El antes y el después usan el mismo recuadro, centrado en el polígono. Se prefiere una escena con hasta 30 % de nubes; si no hay, entra la más despejada. Este par es el de la fotointerpretación.${notaClic}</p>
         <div class="trio trio-ref">
-          ${a ? marco(a, 'ANTES') : '<div class="sin-imagen"><i class="fas fa-image"></i>Sin escena anterior clara.</div>'}
-          ${b ? marco(b, 'DESPUÉS') : '<div class="sin-imagen"><i class="fas fa-image"></i>Sin escena posterior clara.</div>'}
+          ${a ? marco(a, 'ANTES') : '<div class="sin-imagen"><i class="fas fa-image"></i>Sin escena anterior en la ventana.</div>'}
+          ${b ? marco(b, 'DESPUÉS') : '<div class="sin-imagen"><i class="fas fa-image"></i>Sin escena posterior en los 60 días siguientes.</div>'}
         </div>`;
       if (espera) espera.replaceWith(caja);
-      if (a && b) {
-        const antesRef = { imagen: a.recorte || a.miniatura, fecha: a.fecha, recorte: recorte3857(a) };
-        const despuesRef = { imagen: b.recorte || b.miniatura, fecha: b.fecha, recorte: recorte3857(b) };
-        const cajaSwir = recorte3857(b);
-        const swir = urlSwir(cajaSwir, b.fecha);
+      if (a && b && cajaPx) {
+        const antesRef = { imagen: urlDelPar(a, cajaPx), fecha: a.fecha, recorte: cajaPx };
+        const despuesRef = { imagen: urlDelPar(b, cajaPx), fecha: b.fecha, recorte: cajaPx };
+        const swir = urlSwir(cajaPx, b.fecha);
         caja.querySelectorAll('.marco').forEach((fig) => {
           fig.title = 'Abrir y deslizar';
           fig.style.cursor = 'pointer';
-          fig.onclick = () => abrirFotos('rgb', antesRef, despuesRef, swir, geom, cajaSwir);
+          fig.onclick = () => abrirFotos('rgb', antesRef, despuesRef, swir, geom, cajaPx);
         });
       }
       caja.querySelectorAll('img').forEach((img) => {
         const fig = img.closest('.marco');
-        const esc = img.alt.startsWith('ANTES') ? a : b;
         img.onerror = () => {
-          if (esc?.miniatura && img.src !== esc.miniatura) img.src = esc.miniatura;
-          else if (fig) fig.innerHTML = '<p class="marco-fallo">La escena no se pudo abrir.</p>';
+          if (fig) fig.innerHTML = '<p class="marco-fallo">La escena no se pudo abrir.</p>';
         };
       });
-      if (b) ponerReferenciaMapa(b);
+      if (b && cajaPx) ponerReferenciaMapa(b, cajaPx);
       const notaMapa = $('cl-mapa-nota');
-      if (notaMapa && b) notaMapa.textContent = `La referencia de después (${fecha(b.fecha)}) está en el mapa, debajo del polígono.`;
+      if (notaMapa && b) notaMapa.textContent = `La referencia de después (${fecha(b.fecha)}) está en el mapa, en el mismo recuadro que el antes.`;
     } catch (e) {
       if (espera && cont.isConnected) espera.innerHTML = '<i class="fas fa-cloud-sun"></i>No se pudo traer la referencia. Puede buscar otra fecha abajo.';
     }
@@ -1772,10 +1868,11 @@
   function comparador(cont, escenas, geom, codigo, fechaDeteccion) {
     const antes = escenas.find((e) => e.momento === 'antes');
     const despues = escenas.find((e) => e.momento === 'despues');
+    const parGuardado = antes && despues && mismaCaja(antes.recorte, despues.recorte);
     const sugerida = despues?.fecha || antes?.fecha || fechaDeteccion || '';
-    const recorte = despues?.recorte || antes?.recorte;
+    const recorte = parGuardado ? despues.recorte : (despues?.recorte || antes?.recorte);
     const swir = urlSwir(recorte, despues?.fecha);
-    const par = (antes && despues) ? `<div class="trio">
+    const par = parGuardado ? `<div class="trio">
         ${marcoImagen(`ANTES<small>${fecha(antes.fecha)}</small>`, antes.imagen, 'Imagen antes', geom, antes.recorte || recorte)}
         ${marcoImagen(`DESPUÉS<small>${fecha(despues.fecha)}</small>`, despues.imagen, 'Imagen después', geom, despues.recorte || recorte)}
         ${swir ? marcoImagen('SWIR<small>suelo desnudo</small>', swir, 'Infrarrojo de onda corta', geom, recorte) : ''}
@@ -1807,7 +1904,7 @@
       };
     });
     if (codigo) buscarSentinel(cont, codigo, sugerida);
-    if (codigo && (!antes || !despues)) referenciaAutomatica(cont, codigo, geom, fechaDeteccion || sugerida);
+    if (codigo && !parGuardado) referenciaAutomatica(cont, codigo, geom, fechaDeteccion || sugerida);
   }
 
   let propuestasRed = null;
@@ -2501,19 +2598,19 @@
     await propuestasRedCargar();
     await iaEstado();
     renderCola();
+    if ($('c-gfp')?.checked) verCapaGfp(true, false);
   }
 
   async function cargarCandidatasIa() {
     const acr = $('cl-acr')?.value;
-    if (!acr || !ia.activo) return;
+    if (!acr) return;
+    if ($('c-gfp') && !$('c-gfp').checked) {
+      $('c-gfp').checked = true;
+      if ($('f-c-gfp')) $('f-c-gfp').checked = true;
+    }
     const geo = await api(`/ia/candidatas?acr=${acr}&estado=candidata`);
     ia.candidatas = geo;
-    capaIa.clearLayers();
-    if (geo.features?.length) {
-      capaIa.addData(geo);
-      if (!mapa.hasLayer(capaIa)) capaIa.addTo(mapa);
-      capaIa.bringToFront();
-    }
+    await verCapaGfp(true, false);
     const lista = $('cl-ia-lista');
     if (!lista) return;
     if (!geo.features?.length) {
@@ -2547,7 +2644,7 @@
       body: JSON.stringify({ estado }),
     });
     if (!r.ok) { toast('No se pudo actualizar la candidata'); return; }
-    toast(estado === 'confirmada' ? 'Candidata confirmada (sigue fuera de los KPI oficiales)' : 'Candidata descartada');
+    toast(estado === 'confirmada' ? 'Quedó en Alertas GFP Subnacional, fuera del conteo de GeoBosques' : 'Descartada de Alertas GFP Subnacional');
     cargarCandidatasIa();
   }
 
