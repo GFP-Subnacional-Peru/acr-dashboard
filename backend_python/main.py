@@ -878,6 +878,10 @@ if _FRONTEND_DIR.exists():
     def portal_acuerdos_mapa():
         return _html("acuerdos.html")
 
+    @app.get("/monitoreo")
+    def portal_monitoreo():
+        return _html("monitoreo.html")
+
     @app.get("/alertas-tempranas", include_in_schema=False)
     def portal_alertas_tempranas():
         # La página pública es la de GFP. El visor queda dentro de ese enlace.
