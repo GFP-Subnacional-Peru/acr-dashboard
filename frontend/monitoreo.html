@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Causa de deforestación asistida por machine learning · ACR de Loreto</title>
-<meta name="description" content="Un modelo de machine learning entrenado con alertas ya validadas sugiere la causa de cada alerta de deforestación en las ACR de Loreto. El especialista confirma o corrige, y el modelo aprende.">
+<title>Alertas tempranas de deforestación · ACR de Loreto</title>
+<meta name="description" content="GeoBosques marca el polígono. Una red mira el recorte de Sentinel-2 y sugiere la causa. El especialista la confirma en el visor de las ACR de Loreto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -29,7 +29,7 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 .hero{background:#003DA5;color:#EAF2EC}
 .nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:22px 0}
 .nav b{font-family:'Space Grotesk',sans-serif;font-size:17px}
-.nav nav{display:flex;flex-wrap:wrap;gap:22px;font-size:14px}.nav nav a{text-decoration:none;color:#A8C4B3}
+.nav nav{display:flex;flex-wrap:wrap;gap:22px;font-size:14px}.nav nav a{text-decoration:none;color:#D6E4FA}
 .hgrid{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:40px 0 88px}
 .hgrid>div:first-child{flex:1 1 420px}
 .hero h1{font-size:clamp(38px,5vw,58px);line-height:1.04}
@@ -55,21 +55,21 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <header class="hero">
   <div class="w">
     <div class="nav">
-      <b>SAT Bosques · Loreto</b>
-      <nav aria-label="Secciones"><a href="#alerta">La alerta</a><a href="#modelo">El modelo</a><a href="#aprende">Cómo aprende</a><a href="https://acr-atd.onrender.com/">Visor</a></nav>
+      <b>GFP Subnacional · Loreto</b>
+      <nav aria-label="Secciones"><a href="#alerta">La alerta</a><a href="#modelo">La sugerencia</a><a href="#aprende">Cómo aprende</a><a href="https://acr-atd.onrender.com/">Visor</a></nav>
     </div>
     <div class="hgrid">
       <div>
         <span class="src"><i class="dot" style="background:#C41E3A"></i>Alertas tempranas de deforestación · GeoBosques (MINAM)</span>
-        <h1 style="margin-top:20px">Ya sabemos dónde se pierde el bosque. Ahora, también <em>por qué</em>.</h1>
-        <p>Cada semana, GeoBosques detecta con imágenes satelitales la pérdida de bosque en la Amazonía. Para las ACR de Loreto, un modelo de machine learning entrenado con alertas ya validadas sugiere la causa de cada alerta, y el especialista la confirma.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="https://acr-atd.onrender.com/">Ver alertas con causa sugerida</a><a class="btn2" href="#alerta">Qué es una alerta</a></div>
+        <h1 style="margin-top:20px">GeoBosques dice dónde. La red sugiere <em>por qué</em>. El especialista decide.</h1>
+        <p>Cada alerta entra con el polígono, la fecha y las hectáreas que publica GeoBosques. Una red mira el recorte de Sentinel-2 y propone una causa, con su probabilidad. Esa propuesta no cierra la alerta: el especialista compara el antes y el después y guarda la causa.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="https://acr-atd.onrender.com/">Abrir el visor</a><a class="btn2" href="#alerta">Qué es una alerta</a></div>
       </div>
       <div class="mapcard">
         <div id="map" role="img" aria-label="Mapa satelital de Loreto alrededor de Iquitos con las Áreas de Conservación Regional y alertas de deforestación coloreadas por causa sugerida"></div>
         <div class="mtop">Loreto · ACR oficiales y alertas de octubre 2026</div>
         <div class="alertc" id="ficha">
-          <div><div class="meta" id="ficha-meta">Cargando alertas de GeoBosques…</div><div class="c" id="ficha-causa"><i class="dot" id="ficha-dot" style="background:#C41E3A;width:12px;height:12px"></i><span id="ficha-nombre">—</span></div><div class="meta">Causa sugerida por la red. La alerta sigue pendiente hasta que la confirme el especialista.</div></div>
+          <div><div class="meta" id="ficha-meta">Cargando alertas de GeoBosques…</div><div class="c" id="ficha-causa"><i class="dot" id="ficha-dot" style="background:#C41E3A;width:12px;height:12px"></i><span id="ficha-nombre">—</span></div><div class="meta" id="ficha-nota">Causa sugerida por la red. La alerta sigue pendiente hasta que la confirme el especialista.</div></div>
           <div class="pct"><b id="ficha-pct">—</b><span class="meta" id="ficha-nivel">sugerencia</span></div>
           <div class="leg"><span><i class="dot" style="background:#C41E3A"></i>Agricultura</span><span><i class="dot" style="background:#7EB6FF"></i>Natural</span><span><i class="dot" style="background:#D5D8DE"></i>Falsa alerta</span></div>
         </div>
@@ -96,29 +96,29 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="al" id="alerta">
   <div class="w">
     <div class="k">Qué es una alerta</div>
-    <h2 style="margin-top:12px">Una alerta dice dónde y cuánto bosque se perdió. No dice por qué.</h2>
+    <h2 style="margin-top:12px">Una alerta dice dónde y cuánto. La causa la guarda el especialista.</h2>
     <div class="trio">
       <div>
         <span class="n" style="color:#003DA5">1 · La alerta de GeoBosques</span>
         <h3>Dónde, cuándo y cuánto</h3>
-        <p>El Programa Bosques del MINAM compara imágenes Landsat y marca cada semana los lugares donde desapareció la cubierta de bosque húmedo amazónico.</p>
-        <ul><li>Ubicación del área perdida</li><li>Fecha de la imagen</li><li>Superficie en hectáreas</li></ul>
+        <p>El Programa Bosques del MINAM compara imágenes Landsat y publica el polígono donde desapareció la cubierta de bosque.</p>
+        <ul><li>Polígono del área perdida</li><li>Fecha de la imagen</li><li>Superficie en hectáreas</li></ul>
       </div>
-      <div style="background:#FFF7E8;border-color:#F3DDB0">
-        <span class="n" style="color:#9A6206">2 · Lo que falta</span>
+      <div style="background:#FDECEE;border-color:#F3C4CB">
+        <span class="n" style="color:#C41E3A">2 · Lo que no trae</span>
         <h3>La causa</h3>
-        <p>La alerta no distingue si la pérdida fue natural (un río que cambia de cauce, un derrumbe) o por actividad humana, ni de qué tipo. Sin la causa es difícil decidir qué hacer.</p>
+        <p>El polígono no dice si la pérdida fue natural o por actividad humana, ni de qué tipo. Esa causa no viene con la alerta.</p>
       </div>
       <div style="background:#003DA5;border-color:#003DA5;color:#EAF2EC">
-        <span class="n" style="color:#C41E3A">3 · Lo que agrega el modelo</span>
-        <h3 style="color:#fff">Causa probable, confianza y motivos</h3>
-        <p style="color:#B9D0C2">El modelo cruza cada alerta con la imagen y con datos del territorio, propone la causa más probable y explica por qué. El especialista confirma o corrige.</p>
+        <span class="n" style="color:#F6C3CC">3 · Lo que propone la red</span>
+        <h3 style="color:#fff">Una causa y su probabilidad</h3>
+        <p style="color:#D6E4FA">La red mira el recorte posterior de Sentinel-2 y propone una causa del mismo listado que usa el especialista. En el visor se ve junto al antes y el después. Guardar es lo que la confirma.</p>
       </div>
     </div>
     <div class="stat">
-      <b>37 987 ha</b>
-      <span>de pérdida de bosque registraron las alertas tempranas en Loreto durante 2024. Detrás de cada una hay una causa que alguien tiene que identificar.</span>
-      <small>Fuente: Informe de evaluación de la pérdida de bosque mediante las alertas tempranas de deforestación, Loreto, enero–diciembre 2024 (SINIA, MINAM).</small>
+      <b>40</b>
+      <span>alertas de octubre 2026 caen dentro de las ACR de Loreto y ya tienen causa sugerida. Suman 7,02 ha. 39 siguen pendientes.</span>
+      <small>Polígonos de GeoBosques cargados en el visor, imágenes del 16 al 31 de octubre de 2026. La causa del mapa es la sugerencia de la red, no la clasificación oficial. Una alerta de Ampiyacu Apayacu ya fue guardada por el especialista.</small>
     </div>
   </div>
 </section>
@@ -136,22 +136,22 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="sec" id="modelo">
   <div class="w">
     <div class="k">Qué cambia para el especialista</div>
-    <h2 style="margin-top:12px">De revisar cada alerta desde cero a confirmar lo que el modelo ya propuso.</h2>
+    <h2 style="margin-top:12px">La red propone. Guardar es lo que deja la alerta validada.</h2>
     <div class="cmp">
       <div style="background:#fff;border:1px solid #E3E7E0">
-        <div style="font-weight:600;color:#66756C">Sin modelo</div>
+        <div style="font-weight:600;color:#66756C">Lo que trae GeoBosques</div>
         <ul>
-          <li><span style="color:#B4441B">×</span>Cada alerta se interpreta a mano, una por una.</li>
-          <li><span style="color:#B4441B">×</span>La causa depende de quién revise y no siempre se registra.</li>
-          <li><span style="color:#B4441B">×</span>Las salidas de campo se reparten sin un criterio de prioridad.</li>
+          <li><span style="color:#C41E3A">·</span>El polígono, la fecha de la imagen y las hectáreas.</li>
+          <li><span style="color:#C41E3A">·</span>Sin causa. La alerta entra pendiente.</li>
+          <li><span style="color:#C41E3A">·</span>El antes y el después hay que mirarlos para interpretar.</li>
         </ul>
       </div>
       <div style="background:#003DA5;color:#EAF2EC">
-        <div style="font-weight:600;color:#D6E4FA">Con el modelo</div>
+        <div style="font-weight:600;color:#D6E4FA">Lo que agrega el visor</div>
         <ul>
-          <li><span style="color:#C41E3A">✓</span>Cada alerta llega con una causa probable y sus motivos.</li>
-          <li><span style="color:#C41E3A">✓</span>Las de alta confianza se confirman en un clic; el tiempo se va a las difíciles.</li>
-          <li><span style="color:#C41E3A">✓</span>Las de baja confianza se priorizan para verificar en campo.</li>
+          <li><span style="color:#F6C3CC">✓</span>El mismo recuadro muestra el antes y el después de Sentinel-2.</li>
+          <li><span style="color:#F6C3CC">✓</span>La red propone una causa y marca si la confianza es alta o baja.</li>
+          <li><span style="color:#F6C3CC">✓</span>El especialista confirma o cambia la causa. Un Guardar la deja validada.</li>
         </ul>
       </div>
     </div>
@@ -168,17 +168,13 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 </style>
 <section class="sec" style="padding-top:0">
   <div class="w">
-    <div class="k">Qué mira el modelo</div>
-    <h2 style="margin-top:12px">Las mismas pistas que usa un especialista, medidas en cada alerta.</h2>
+    <div class="k">Qué mira la red</div>
+    <h2 style="margin-top:12px">La red mira el recorte de la imagen posterior.</h2>
     <div class="feats">
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><b>Cambio en la imagen</b><p>Pérdida de verdor y señal de quema en imágenes Landsat y Sentinel-2.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="6"/></svg><b>Forma y tamaño</b><p>Un claro compacto no es lo mismo que una franja alargada.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M5 21 10 3M19 21 14 3M12 7v2M12 13v2M12 19v2"/></svg><b>Vías y trochas</b><p>Qué tan cerca está de un camino que da acceso.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M2 9c3-2 5 2 8 0s5-2 8 0 3 0 4 0M2 15c3-2 5 2 8 0s5-2 8 0 3 0 4 0"/></svg><b>Ríos</b><p>Cambios de cauce y orillas con sedimento.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/></svg><b>Chacras anteriores</b><p>Si hay áreas ya validadas como agrícolas alrededor.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 20l4-9 3 5 2-3 3 7"/></svg><b>Actividad minera</b><p>Si cae en zonas con minería registrada.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 20 21 6v14z"/></svg><b>Pendiente</b><p>Laderas empinadas apuntan a derrumbes naturales.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg><b>Nubes y sombras</b><p>Para no confundir una nube con pérdida de bosque.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 9-7"/></svg><b>Recorte posterior</b><p>La imagen de Sentinel-2 del día de la alerta. Es lo que la red ve para proponer la causa.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg><b>Antes y después</b><p>El mismo recuadro, en dos fechas. Lo compara el especialista. La red no reemplaza esa mirada.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>El mismo listado</b><p>Propone una causa del catálogo del visor: agricultura, natural, falsa alerta y las demás.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M5 8h14M7 16h10"/></svg><b>Probabilidad de esa alerta</b><p>80 % o más se marca como confianza alta. Por debajo, baja. No es un acierto general de la red.</p></div>
     </div>
   </div>
 </section>
@@ -195,15 +191,15 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="sec learn" id="aprende">
   <div class="w">
     <div class="k" style="color:#D6E4FA">Cómo aprende</div>
-    <h2 style="margin-top:12px;color:#fff">Un modelo entrenado con el criterio de los propios especialistas.</h2>
-    <p class="lead" style="color:#B9D0C2">No reemplaza a nadie: aprende de las decisiones del equipo y mejora con cada alerta validada.</p>
+    <h2 style="margin-top:12px;color:#fff">Aprende de las causas que el especialista ya guardó.</h2>
+    <p class="lead" style="color:#D6E4FA">No reemplaza a nadie. Si una alerta no tiene recorte, la red no inventa una causa.</p>
     <div class="loop">
-      <div><span class="n">1 · Historial</span><b>Alertas ya validadas</b><p>Alertas de años anteriores con su causa confirmada por especialistas.</p></div>
-      <div><span class="n">2 · Entrenamiento</span><b>El modelo aprende patrones</b><p>Relaciona lo que se ve en cada alerta con la causa que tuvo.</p></div>
-      <div><span class="n">3 · Sugerencia</span><b>Causa, confianza y motivos</b><p>Para cada alerta nueva calcula la probabilidad de cada causa.</p></div>
-      <div><span class="n">4 · Validación</span><b>El especialista decide</b><p>Confirma o corrige. Dos validaciones que coinciden cierran la alerta.</p></div>
+      <div><span class="n">1 · Historial</span><b>Alertas ya clasificadas</b><p>Entran el recorte posterior y la causa que guardó el especialista.</p></div>
+      <div><span class="n">2 · Entrenamiento</span><b>Repetir esa causa</b><p>La red aprende a proponer, a partir de la imagen, la causa que ya se registró.</p></div>
+      <div><span class="n">3 · Sugerencia</span><b>Causa y probabilidad</b><p>En una alerta nueva propone una causa y qué tan alta es esa probabilidad.</p></div>
+      <div><span class="n">4 · Validación</span><b>Un Guardar cierra</b><p>El especialista confirma o cambia la causa. Eso deja la alerta validada.</p></div>
     </div>
-    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Cada validación vuelve al paso 1: las correcciones enseñan al modelo dónde se equivocó, y en el siguiente reentrenamiento acierta más.</div>
+    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Las correcciones quedan guardadas y el siguiente entrenamiento las puede usar. La red no se reentrena sola con cada clic.</div>
   </div>
 </section>
 
@@ -217,12 +213,12 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="sec" id="confianza">
   <div class="w">
     <div class="k">Cuánto confiar</div>
-    <h2 style="margin-top:12px">La confianza del modelo ordena el trabajo.</h2>
-    <p class="lead">El modelo dice qué tan seguro está, y eso define qué hace el especialista con cada alerta.</p>
+    <h2 style="margin-top:12px">Alta o baja. En los dos casos decide el especialista.</h2>
+    <p class="lead">La red marca confianza alta solo si la probabilidad de esa causa pasa de 80 %. En octubre, dentro de las ACR, 2 alertas salieron altas y 38 bajas.</p>
     <div class="bands">
-      <div style="border-color:#003DA5"><div class="p" style="color:#003DA5">80 % o más</div><b>Confirmar en un clic</b><p>La causa sugerida casi siempre es la correcta. Basta con revisarla y confirmar.</p></div>
-      <div style="border-color:#D4A017"><div class="p" style="color:#9A7210">50 a 79 %</div><b>Revisar la imagen</b><p>Duda entre dos causas. El especialista compara antes y después y elige.</p></div>
-      <div style="border-color:#B4441B"><div class="p" style="color:#B4441B">Menos de 50 %</div><b>Verificar en campo</b><p>El modelo no está seguro: son las alertas que más necesitan ir a ver.</p></div>
+      <div style="border-color:#003DA5"><div class="p" style="color:#003DA5">80 % o más</div><b>Confianza alta</b><p>La sugerencia se ve primero. Igual hay que mirar el antes y el después antes de guardar.</p></div>
+      <div style="border-color:#C41E3A"><div class="p" style="color:#C41E3A">Menos de 80 %</div><b>Confianza baja</b><p>La causa propuesta pesa menos. Conviene comparar las dos imágenes con más calma.</p></div>
+      <div style="border-color:#002868"><div class="p" style="color:#002868">Sin recorte</div><b>Sin sugerencia</b><p>Si no hay imagen posterior usable, la red no inventa una causa. Queda el polígono de GeoBosques.</p></div>
     </div>
   </div>
 </section>
@@ -231,7 +227,7 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <style>
 .trust{display:flex;flex-wrap:wrap;gap:40px;padding:56px 0;border-top:1px solid #E3E7E0}
 .trust>div{flex:1 1 280px}.trust b{display:block;font-size:17px;margin-bottom:6px}.trust p{margin:0;font-size:15px;color:#5A6A60}
-.cta{background:#C41E3A;color:#1A1305}
+.cta{background:#C41E3A;color:#fff}
 .cta .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-top:56px;padding-bottom:56px}
 .cta h2{font-size:clamp(26px,3vw,36px);max-width:640px}
 .cta a{background:#003DA5;color:#fff;font-weight:600;padding:15px 24px;border-radius:10px;text-decoration:none}
@@ -241,15 +237,15 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;pad
 <section>
   <div class="w">
     <div class="trust">
-      <div><b>Siempre decide una persona</b><p>El modelo sugiere; la causa oficial es la que validan los especialistas.</p></div>
-      <div><b>Transparente para el público</b><p>Las sugerencias se muestran como tales hasta que se validan, con sus motivos a la vista.</p></div>
-      <div><b>Mejora con el uso</b><p>Se reentrena con las validaciones del equipo y se mide cuánto acierta en alertas que no vio.</p></div>
+      <div><b>Siempre decide una persona</b><p>La red sugiere. La causa oficial es la que queda cuando el especialista guarda.</p></div>
+      <div><b>Se ve como sugerencia</b><p>Mientras la alerta está pendiente, la causa del mapa no es la clasificación oficial.</p></div>
+      <div><b>Sin un acierto publicado</b><p>La probabilidad es de esa alerta. No publicamos un porcentaje de acierto de la red.</p></div>
     </div>
   </div>
 </section>
 <section class="cta">
   <div class="w">
-    <h2>Revisa las alertas de esta semana con su causa sugerida.</h2>
+    <h2>Revisa las alertas de octubre 2026 con su causa sugerida.</h2>
     <a href="https://acr-atd.onrender.com/">Abrir el visor de alertas</a>
   </div>
 </section>
@@ -277,6 +273,9 @@ function ficha(p) {
   const pct = p.probabilidad == null ? "—" : `${Math.round(p.probabilidad * 100)} %`;
   document.getElementById("ficha-pct").textContent = pct;
   document.getElementById("ficha-nivel").textContent = p.confiabilidad ? `sugerencia · ${p.confiabilidad}` : "sugerencia";
+  document.getElementById("ficha-nota").textContent = p.estado === "validada"
+    ? "Esta alerta ya fue guardada por el especialista. La causa del mapa sigue siendo la sugerencia de la red."
+    : "Causa sugerida por la red. La alerta sigue pendiente hasta que la confirme el especialista.";
 }
 if (!window.L) {
   el.innerHTML = '<p style="color:#D6E4FA;padding:24px">El mapa no pudo cargarse.</p>';
