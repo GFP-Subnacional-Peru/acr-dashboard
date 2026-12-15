@@ -44,7 +44,8 @@ public class OpinionController {
             return error(HttpStatus.TOO_MANY_REQUESTS, "Ya llegaron varias opiniones. Espera un momento.");
         }
         String codigo = texto(cuerpo.get("codigo"));
-        if (!PATRON_CODIGO.matcher(codigo).matches()) {
+        boolean ejemplo = codigo.equalsIgnoreCase("ejemplo");
+        if (!ejemplo && !PATRON_CODIGO.matcher(codigo).matches()) {
             return error(HttpStatus.NOT_FOUND, "Alerta no encontrada");
         }
         Integer causaId = entero(cuerpo.get("causaId"));
@@ -70,13 +71,19 @@ public class OpinionController {
         }
         Long id;
         try {
-            id = jdbc.query("""
-                    INSERT INTO opinion_causa (alerta_id, causa_modelo, causa_id, nota)
-                    SELECT a.id, ?, ?, NULLIF(?, '')
-                      FROM alerta a
-                     WHERE a.codigo = ?
-                    RETURNING id
-                    """, rs -> rs.next() ? rs.getLong(1) : null, causaModelo, causaId, nota, codigo);
+            id = ejemplo
+                    ? jdbc.query("""
+                            INSERT INTO opinion_causa (alerta_id, causa_modelo, causa_id, nota)
+                            VALUES (NULL, ?, ?, NULLIF(?, ''))
+                            RETURNING id
+                            """, rs -> rs.next() ? rs.getLong(1) : null, causaModelo, causaId, nota)
+                    : jdbc.query("""
+                            INSERT INTO opinion_causa (alerta_id, causa_modelo, causa_id, nota)
+                            SELECT a.id, ?, ?, NULLIF(?, '')
+                              FROM alerta a
+                             WHERE a.codigo = ?
+                            RETURNING id
+                            """, rs -> rs.next() ? rs.getLong(1) : null, causaModelo, causaId, nota, codigo);
         } catch (DataIntegrityViolationException e) {
             return error(HttpStatus.BAD_REQUEST, "No se pudo registrar la opinión");
         }

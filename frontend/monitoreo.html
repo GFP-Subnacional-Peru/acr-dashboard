@@ -38,14 +38,16 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 </style>
 <div class="top"><div class="w">
   <b>Alertas de Deforestación en ACR</b>
-  <nav aria-label="Secciones"><a href="#">Inicio</a><a href="#modelo">El modelo</a><a href="#como">Cómo funciona</a><a href="https://acr-atd.onrender.com/">Visor</a><a href="#mejorar">Ayúdanos a mejorar</a></nav>
+  <nav aria-label="Secciones"><a href="#">Inicio</a><a href="#modelo">El modelo</a><a href="#como">Cómo se asigna</a><a href="https://acr-atd.onrender.com/">Visor</a><a href="#mejorar">Ayúdanos a mejorar</a></nav>
 </div></div>
 
 <!-- Portada -->
 <style>
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding:60px 0 72px}
 .hero>div:first-child{flex:1 1 380px}
-.hero h1{font-size:clamp(38px,4.6vw,56px);line-height:1.04;color:#12263A}
+.hero h1{font-size:clamp(34px,4vw,50px);line-height:1.08;color:#12263A}
+.acrl{margin:18px 0 0 !important;font-size:12px !important;line-height:1.7;color:#6B7A8C !important;max-width:480px}
+.acrl b{color:#44546A}
 .hero h1 span{color:#C41E3A}
 .hero p{font-size:19px;color:#44546A;margin:20px 0 28px;max-width:460px}
 .tagz{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
@@ -63,6 +65,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 .card .ft span{display:flex;align-items:center;gap:6px}
 .card .ft em{font-style:normal;color:#8A97A6;flex-basis:100%;font-size:12px}
 .leaflet-container{font:inherit}
+.hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .lbl{background:none;border:0;box-shadow:none;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap;padding:0}
 .lbl:before{display:none}
 .lbl.dpt{color:#FFE2A8;font-size:11px;letter-spacing:.08em}
@@ -75,9 +78,10 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
   <section class="hero">
     <div>
       <div class="tagz"><span class="ai">Inteligencia artificial</span><span>Loreto</span><span>San Martín</span><span>Cusco</span></div>
-      <h1>Descubre qué está detrás de cada alerta <span>en tu ACR.</span></h1>
-      <p>Un modelo de machine learning te sugiere la causal más probable, para que decidas dónde y cómo actuar primero.</p>
+      <h1>Conocer la causal de la deforestación <span>cambia la forma de proteger el bosque.</span></h1>
+      <p>Un modelo de machine learning sugiere la causal más probable de cada alerta de pérdida de bosque en las 9 ACR, para orientar dónde y cómo actuar.</p>
       <a class="btn" href="https://acr-atd.onrender.com/">Explora las alertas</a>
+      <p class="acrl"><b>Loreto:</b> Alto Nanay Pintuyacu Chambira · Ampiyacu Apayacu · Maijuna Kichwa · Comunal Tamshiyacu Tahuayo<br><b>San Martín:</b> Cordillera Escalera · Bosques de Shunté y Mishollo<br><b>Cusco:</b> Choquequirao · Chuyapi Urusayhua · Q'eros Kosñipata</p>
     </div>
     <div class="card">
       <div class="hd"><span id="map-cuenta">Áreas de Conservación Regional</span><small>Toca un área</small></div>
@@ -100,7 +104,10 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 @media(max-width:900px){.arrow{transform:rotate(90deg)}}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px}
 .icons span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#44546A;font-weight:600}
-.icons i{width:46px;height:46px;border-radius:12px;background:#E6EEF8;display:flex;align-items:center;justify-content:center}
+.icons i{width:46px;height:46px;border-radius:12px;overflow:hidden;display:block;box-shadow:0 2px 6px rgba(18,38,58,.18)}
+.icons i svg{display:block}
+.ej{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#FDECEE;color:#C41E3A;border-radius:4px;padding:2px 6px;margin-right:4px}
+.sug{margin-top:12px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:700;color:#C41E3A;text-decoration:underline;cursor:pointer;min-height:28px}
 .res{width:82%;background:#fff;border:1px solid #E6EAE4;border-radius:14px;padding:16px;text-align:left}
 .res .m{font-size:12px;color:#6B7A8C}
 .res .t{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;margin:2px 0 10px}
@@ -116,8 +123,8 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 </style>
 <section class="sec" id="modelo" style="background:#fff">
   <div class="w c">
-    <h2>De la alerta a la causal, en segundos</h2>
-    <p class="sub">El modelo revisa cada alerta como lo haría un especialista, pero en todas a la vez.</p>
+    <h2>Identificación de la causal de deforestación en menor tiempo</h2>
+    <p class="sub">Cada alerta llega con una causal sugerida y su nivel de confianza, lista para su revisión.</p>
     <div class="steps">
       <div class="step">
         <div class="tile" style="background:#002868">
@@ -136,16 +143,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
       <svg class="arrow" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
       <div class="step">
         <div class="tile">
-          <div class="icons">
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Imagen</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="6"/></svg></i>Forma</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M5 21 10 3M19 21 14 3"/></svg></i>Vías</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M2 9c3-2 5 2 8 0s5-2 8 0 3 0 4 0M2 15c3-2 5 2 8 0s5-2 8 0 3 0 4 0"/></svg></i>Ríos</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></i>Historia</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 20l4-9 3 5 2-3 3 7"/></svg></i>Minería</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 20 21 6v14z"/></svg></i>Pendiente</span>
-            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg></i>Nubes</span>
-          </div>
+          <div class="icons"><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Imagen"><rect width="48" height="48" fill="#2C5E3F"/><circle cx="10" cy="10" r="7" fill="#24513A"/><circle cx="38" cy="12" r="8" fill="#24513A"/><circle cx="12" cy="40" r="8" fill="#356E4B"/><path d="M18 16h16l3 14-17 3z" fill="#C9A77A" stroke="#FB8C00" stroke-width="1.5"/></svg></i>Imagen</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Forma"><rect width="48" height="48" fill="#2C5E3F"/><path d="M10 14l22-4 8 18-14 12-14-8z" fill="#C9A77A" fill-opacity=".9" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/></svg></i>Forma</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Vías"><rect width="48" height="48" fill="#2C5E3F"/><circle cx="36" cy="10" r="8" fill="#24513A"/><circle cx="10" cy="38" r="8" fill="#24513A"/><path d="M-2 40 C14 30 26 26 50 8" stroke="#B9935A" stroke-width="5" fill="none"/><path d="M-2 40 C14 30 26 26 50 8" stroke="#E8D3A8" stroke-width="1" stroke-dasharray="3 3" fill="none"/></svg></i>Vías</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Ríos"><rect width="48" height="48" fill="#2C5E3F"/><circle cx="10" cy="10" r="8" fill="#24513A"/><circle cx="40" cy="40" r="8" fill="#24513A"/><path d="M-2 18 C12 10 18 30 30 26 S44 34 50 30" stroke="#5B8FB8" stroke-width="7" fill="none"/></svg></i>Ríos</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Historia"><rect width="48" height="48" fill="#2C5E3F"/><rect x="6" y="8" width="12" height="10" fill="#A88B60"/><rect x="28" y="30" width="12" height="10" fill="#A88B60"/><rect x="30" y="8" width="10" height="8" fill="#8F7650"/><rect x="18" y="22" width="12" height="10" fill="none" stroke="#FB8C00" stroke-width="1.8"/></svg></i>Historia</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Minería"><rect width="48" height="48" fill="#2C5E3F"/><path d="M-2 30 C14 24 30 36 50 28" stroke="#5B8FB8" stroke-width="6" fill="none"/><ellipse cx="18" cy="18" rx="9" ry="6" fill="#B8A36A"/><ellipse cx="34" cy="16" rx="6" ry="4" fill="#8FA9A0"/><ellipse cx="18" cy="18" rx="4" ry="2.5" fill="#7E9C95"/></svg></i>Minería</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Pendiente"><rect width="48" height="48" fill="#3E7A55"/><path d="M0 48 L18 14 L28 26 L36 16 L48 34 V48 Z" fill="#2C5E3F"/><path d="M18 14 L22 30 L14 40 Z" fill="#B9935A"/><path d="M0 48 L18 14 L28 26 L36 16 L48 34" fill="none" stroke="#E2EEDF" stroke-width="1"/></svg></i>Pendiente</span><span><i><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Nubes"><rect width="48" height="48" fill="#2C5E3F"/><circle cx="38" cy="38" r="8" fill="#24513A"/><path d="M12 30h22a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0-3 11z" fill="#F2F5F3"/><path d="M14 36h20" stroke="#1C4630" stroke-width="3" opacity=".5"/></svg></i>Nubes</span></div>
         </div>
         <div><b>El modelo analiza</b><small>Imagen, territorio e historia</small></div>
       </div>
@@ -153,10 +151,11 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
       <div class="step">
         <div class="tile" style="background:#F3F6F1">
           <div class="res">
-            <div class="m">Causal probable · ejemplo</div>
+            <div class="m"><span class="ej">Ejemplo</span> Causal probable</div>
             <div class="t"><i class="dot" style="background:#E53935;width:12px;height:12px"></i>Agricultura</div>
             <div class="bar"><b></b></div>
             <div class="p"><span>Confianza</span><strong>78 %</strong></div>
+            <button type="button" class="sug" data-open>¿Crees que es otra causal? Sugiérela</button>
           </div>
         </div>
         <div><b>Sugiere la causal</b><small>Con su nivel de confianza</small></div>
@@ -201,7 +200,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 </style>
 <section class="ml" id="como">
   <div class="w">
-    <h2>¿Cómo sugiere el modelo la causal?</h2>
+    <h2>¿Cómo se logra asignar la causal?</h2>
     <p class="lead">Usa aprendizaje automático (machine learning) para reconocer los patrones que deja cada tipo de pérdida de bosque.</p>
     <div class="mlg">
       <div class="mlc">
@@ -226,7 +225,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
       <svg class="mla" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
       <div class="mlc">
         <span class="k">EL RESULTADO</span>
-        <h3>Causal probable por alerta</h3>
+        <h3>Causal probable por alerta <span class="ej" style="vertical-align:3px">Ejemplo</span></h3>
         <p>La probabilidad de cada causal. La más alta es la sugerencia.</p>
         <div class="pb" aria-label="Ejemplo de probabilidades por causal">
           <div class="pr"><span>Agricultura</span><i><b style="width:78%"></b></i><span>78 %</span></div>
@@ -234,6 +233,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
           <div class="pr"><span>Extracción forestal</span><i><b style="width:6%;opacity:.45"></b></i><span>6 %</span></div>
           <div class="pr"><span>Otras</span><i><b style="width:4%;opacity:.35"></b></i><span>4 %</span></div>
         </div>
+        <button type="button" class="sug" data-open style="color:#F6C3CC;align-self:flex-start">¿Crees que es otra causal? Sugiérela</button>
       </div>
     </div>
     <div class="chips2">
@@ -256,24 +256,56 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
   </div>
 </section>
 
-<!-- Qué hacer -->
+<!-- Qué hacemos al saber la causal -->
 <style>
-.lvls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
-.lvl{flex:1 1 240px;max-width:340px;border-radius:18px;padding:26px 24px;color:#fff;text-align:left}
-.lvl small{display:block;font-size:13px;opacity:.85;font-weight:600}
-.lvl b{display:block;font-size:24px;margin-top:6px}
-.meter{display:flex;gap:4px;margin-top:16px}.meter i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}.meter i.on{background:#fff}
+.act{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:14px;margin-top:44px}
+.ac{flex:1 1 230px;max-width:280px;background:#fff;border-radius:18px;padding:26px 22px;text-align:left;box-shadow:0 10px 30px rgba(18,38,58,.06);border-top:5px solid #003DA5}
+.ac .n{font-size:13px;font-weight:800;color:#C41E3A}
+.ac b{display:block;font-size:20px;margin:6px 0}
+.ac p{margin:0;font-size:14px;color:#5B6B7C}
+.ac i{width:48px;height:48px;border-radius:14px;background:#E6EEF8;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ac.last{background:#003DA5;border-top-color:#C41E3A;color:#fff}.ac.last p{color:#D6E4FA}.ac.last .n{color:#F6C3CC}.ac.last i{background:rgba(255,255,255,.12)}
 </style>
 <section class="sec">
   <div class="w c">
-    <h2>Y orienta qué hacer</h2>
-    <div class="lvls">
-      <div class="lvl" style="background:#003DA5"><small>Confianza alta</small><b>Actuar</b><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
-      <div class="lvl" style="background:#002868"><small>Confianza media</small><b>Revisar la imagen</b><div class="meter"><i class="on"></i><i class="on"></i><i></i></div></div>
-      <div class="lvl" style="background:#C41E3A"><small>Confianza baja</small><b>Ir a campo</b><div class="meter"><i class="on"></i><i></i><i></i></div></div>
+    <h2>Saber dónde y qué causó la pérdida, para evitar que se extienda</h2>
+    <p class="sub">La causal sugerida es el punto de partida para actuar en el territorio.</p>
+    <div class="act">
+      <div class="ac"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i><span class="n">1</span><b>Identificar</b><p>Dónde ocurrió la pérdida y cuál es su causal probable.</p></div>
+      <div class="ac"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c.2-2.6 1.8-4.5 4-4.5 2.2 0 3.6 1.9 3.8 4.5"/></svg></i><span class="n">2</span><b>Confirmar en campo</b><p>Con guardaparques y comunidades, que conocen el territorio.</p></div>
+      <div class="ac"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10l10-6 10 6"/></svg></i><span class="n">3</span><b>Articular</b><p>Con las autoridades competentes, según la causal confirmada.</p></div>
+      <div class="ac last"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F6C3CC" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span class="n">4</span><b>Evitar que se extienda</b><p>Actuar a tiempo para frenar la pérdida y proteger el bosque.</p></div>
     </div>
   </div>
 </section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,30,80,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.dlg.on{display:flex}
+.dlg form{background:#fff;border-radius:18px;padding:26px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
+.dlg h3{margin:0;font-size:20px}
+.dlg p{margin:0;font-size:14px;color:#5B6B7C}
+.dlg label{font-size:13px;font-weight:700}
+.dlg select,.dlg textarea{width:100%;font:inherit;font-size:16px;border:1px solid #D5DCE6;border-radius:10px;padding:11px;background:#F5F7FB;color:#12263A}
+.dlg textarea{min-height:80px;resize:vertical}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dlg .x{background:none;border:1px solid #D5DCE6;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}
+.dlg .ok{display:none;background:#E6EEF8;color:#003DA5;border-radius:10px;padding:12px;font-size:14px}
+.dlg .err{display:none;color:#C41E3A;font-size:13px;margin:0}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <form id="sugf">
+    <h3 id="dlgt">Sugerir otra causal</h3>
+    <p>Tu opinión se guarda como sugerencia y no cambia la causal asignada por el modelo.</p>
+    <div><label for="sc">¿Qué causal crees que es?</label>
+      <select id="sc" required><option value="">Elige una causal</option><option>Agricultura</option><option>Ganadería</option><option>Extracción forestal</option><option>Extracción de fauna</option><option>Hidrobiológicos</option><option>Minería</option><option>Hidrocarburos</option><option>Turismo</option><option>Energía</option><option>Transporte</option><option>Ocupación humana</option><option>Restos arqueológicos</option><option>Incendio antrópico</option><option>Otros</option><option>Natural</option><option>Falsa alerta</option></select></div>
+    <div><label for="sn">¿Por qué? (opcional)</label><textarea id="sn" maxlength="280" placeholder="Ej.: es una chacra de la comunidad, abierta en noviembre"></textarea></div>
+    <input class="hp" id="sug-empresa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="row"><button class="btn" type="submit">Enviar sugerencia</button><button class="x" type="button" data-close>Cancelar</button></div>
+    <p class="err" id="sugerr"></p>
+    <div class="ok" id="sugok" role="status">Gracias. Tu sugerencia quedó registrada; la causal asignada por el modelo no cambia.</div>
+  </form>
+</div>
 
 <!-- Aliados -->
 <section style="background:#fff;border-top:1px solid #E1E6DF">
@@ -314,6 +346,50 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
+
+const IDS = {"Agricultura":1,"Ganadería":2,"Extracción forestal":3,"Extracción de fauna":4,"Hidrobiológicos":5,"Minería":6,"Hidrocarburos":7,"Turismo":8,"Energía":9,"Transporte":10,"Ocupación humana":11,"Restos arqueológicos":12,"Otros":13,"Natural":14,"Incendio antrópico":15,"Falsa alerta":99};
+const dlg = document.getElementById("dlg");
+const sf = document.getElementById("sugf");
+const sok = document.getElementById("sugok");
+const serr = document.getElementById("sugerr");
+document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
+  sok.style.display = "none";
+  serr.style.display = "none";
+  sf.reset();
+  dlg.classList.add("on");
+  document.getElementById("sc").focus();
+}));
+dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.classList.remove("on"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") dlg.classList.remove("on"); });
+sf.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nombre = document.getElementById("sc").value;
+  serr.style.display = "none";
+  try {
+    const r = await fetch("/api/monitoreo/opinion", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        codigo: "ejemplo",
+        causaId: IDS[nombre],
+        causaModelo: "Agricultura",
+        nota: document.getElementById("sn").value.trim(),
+        empresa: document.getElementById("sug-empresa").value,
+      }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      serr.textContent = data.detail || data.error || "No se pudo enviar. Inténtalo otra vez.";
+      serr.style.display = "block";
+      return;
+    }
+    sok.style.display = "block";
+    setTimeout(() => dlg.classList.remove("on"), 2200);
+  } catch (err) {
+    serr.textContent = "No se pudo enviar. Inténtalo otra vez.";
+    serr.style.display = "block";
+  }
+});
 const NOMBRES = {
   ACR_AA: ["Ampiyacu Apayacu", "Loreto", "right"],
   ACR_ANPCH: ["Alto Nanay Pintuyacu Chambira", "Loreto", "left"],
@@ -338,6 +414,8 @@ if (!window.L) {
     if (!r.ok) throw new Error("limites");
     return r.json();
   }).then((lim) => {
+    const enPagina = new Set(["ACR_AA","ACR_ANPCH","ACR_CTT","ACR_MK","ACR_BSM","ACR_CE","ACR_CHQ","ACR_CHU","ACR_QK"]);
+    lim.features = (lim.features || []).filter((f) => enPagina.has(f.properties.codigo));
     const capa = L.geoJSON(lim, {
       style: {color: "#fff", weight: 2, fillColor: "#003DA5", fillOpacity: .28},
       onEachFeature: (f, layer) => {
