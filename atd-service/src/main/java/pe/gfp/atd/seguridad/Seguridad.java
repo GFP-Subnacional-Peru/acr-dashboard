@@ -65,6 +65,8 @@ public class Seguridad {
                 .requestMatchers("/").authenticated()
                 // La capa del mapa lee las alertas propias. Lanzar el motor y sugerir causa siguen con sesión.
                 .requestMatchers(HttpMethod.GET, "/api/atd/ia/candidatas").permitAll()
+                // Opinión pública sobre la causa del modelo. No clasifica la alerta.
+                .requestMatchers(HttpMethod.POST, "/api/atd/opiniones").permitAll()
                 .requestMatchers("/api/atd/ia/**", "/api/atd/alertas/*/ia").authenticated()
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .requestMatchers(HttpMethod.PUT, "/api/atd/alertas/*/geometria").permitAll()
@@ -96,7 +98,8 @@ public class Seguridad {
                     "frame-ancestors 'self' https://www.gfpsubnacional.pe https://gfpsubnacional.pe")))
             .csrf(c -> c
                 .csrfTokenRepository(tokens)
-                .csrfTokenRequestHandler(csrf))
+                .csrfTokenRequestHandler(csrf)
+                .ignoringRequestMatchers(new AntPathRequestMatcher("/api/atd/opiniones", "POST")))
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login.html"))
                 .defaultAuthenticationEntryPointFor(

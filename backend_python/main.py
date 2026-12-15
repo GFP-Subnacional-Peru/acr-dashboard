@@ -5,9 +5,14 @@ Ejecutar: uvicorn main:app --reload --port 8000
 from __future__ import annotations
 
 import io
+import json
 import os
+import re
 import sys
 import threading
+import time
+import urllib.error
+import urllib.request
 import zipfile
 from contextlib import asynccontextmanager
 from datetime import date
@@ -25,7 +30,7 @@ if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
@@ -827,6 +832,76 @@ def descargar_datos_completo() -> StreamingResponse:
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{fname}"'},
     )
+
+
+_OPINION_CAUSAS = {
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 99,
+}
+_OPINION_CODIGO = re.compile(r"^[A-Z]{3}-\d{4}-\d{4,6}$")
+_opinion_veces: dict[str, list[float]] = {}
+
+
+def _opinion_muy_seguida(ip: str) -> bool:
+    ahora = time.monotonic()
+    cola = _opinion_veces.setdefault(ip or "", [])
+    viva = [t for t in cola if ahora - t < 600]
+    if len(viva) >= 8:
+        _opinion_veces[ip or ""] = viva
+        return True
+    viva.append(ahora)
+    _opinion_veces[ip or ""] = viva
+    return False
+
+
+@app.post("/api/monitoreo/opinion")
+def opinion_monitoreo(request: Request, cuerpo: dict = Body(...)) -> dict:
+    """Reenvía la opinión al servicio de alertas. No cambia la causa de la alerta."""
+    if str(cuerpo.get("empresa") or "").strip():
+        return {"ok": True}
+    if _opinion_muy_seguida(request.client.host if request.client else ""):
+        raise HTTPException(429, "Ya enviaste varias opiniones. Espera un momento.")
+    codigo = str(cuerpo.get("codigo") or "").strip()
+    causa_modelo = str(cuerpo.get("causaModelo") or "").strip()
+    nota = str(cuerpo.get("nota") or "").strip()
+    try:
+        causa_id = int(cuerpo.get("causaId"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Elige otro tipo de causa") from None
+    if not _OPINION_CODIGO.match(codigo) or causa_id not in _OPINION_CAUSAS:
+        raise HTTPException(400, "Elige otro tipo de causa")
+    if not causa_modelo or len(causa_modelo) > 60 or len(nota) > 280:
+        raise HTTPException(400, "La nota es demasiado larga" if len(nota) > 280 else "Elige otro tipo de causa")
+    base = os.getenv("ATD_API_URL", "https://acr-atd.onrender.com").rstrip("/")
+    payload = json.dumps({
+        "codigo": codigo,
+        "causaId": causa_id,
+        "causaModelo": causa_modelo,
+        "nota": nota,
+        "empresa": "",
+    }).encode()
+    pedido = urllib.request.Request(
+        f"{base}/api/atd/opiniones",
+        data=payload,
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(pedido, timeout=25) as resp:
+            bruto = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        detalle = exc.read().decode("utf-8", "replace")
+        mensaje = "No se pudo registrar la opinión"
+        try:
+            mensaje = json.loads(detalle).get("error") or mensaje
+        except json.JSONDecodeError:
+            pass
+        raise HTTPException(exc.code if exc.code < 500 else 502, mensaje) from None
+    except urllib.error.URLError:
+        raise HTTPException(502, "El visor de alertas no respondió. Inténtalo otra vez.") from None
+    try:
+        return json.loads(bruto)
+    except json.JSONDecodeError:
+        raise HTTPException(502, "El visor de alertas no respondió.") from None
 
 
 # --- Portal HTML (antes de mounts estáticos para evitar ambigüedad de rutas) ---

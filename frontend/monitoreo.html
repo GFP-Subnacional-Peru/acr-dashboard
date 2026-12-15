@@ -47,6 +47,13 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 .alertc .pct b{font-family:'Space Grotesk',sans-serif;font-size:26px;color:#C2410C;display:block;line-height:1}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#5A6A60;flex-basis:100%;border-top:1px solid #ECEFEA;padding-top:10px}
 .leg span{display:flex;align-items:center;gap:5px}
+.opinar{flex-basis:100%;display:flex;flex-direction:column;gap:8px;border-top:1px solid #ECEFEA;padding-top:10px}
+.opinar button,.opinar select,.opinar input{font:inherit}
+.opinar .abre{background:none;border:0;padding:0;color:#003DA5;font-weight:600;text-align:left;cursor:pointer}
+.opinar select,.opinar input[type=text]{width:100%;border:1px solid #D5DDD6;border-radius:8px;padding:8px 10px}
+.opinar .enviar{background:#C41E3A;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.opinar .estado{font-size:12px;color:#3E5248;margin:0}
+.hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .leaflet-container{font:inherit}
 .lbl{background:none;border:0;box-shadow:none;color:#fff;font-weight:600;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap}
 .lbl:before{display:none}
@@ -61,17 +68,27 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
     <div class="hgrid">
       <div>
         <span class="src"><i class="dot" style="background:#C41E3A"></i>Alertas tempranas de deforestación · GeoBosques (MINAM)</span>
-        <h1 style="margin-top:20px">GeoBosques dice dónde. La red sugiere <em>por qué</em>. El especialista decide.</h1>
-        <p>Cada alerta entra con el polígono, la fecha y las hectáreas que publica GeoBosques. Una red mira el recorte de Sentinel-2 y propone una causa, con su probabilidad. Esa propuesta no cierra la alerta: el especialista compara el antes y el después y guarda la causa.</p>
+        <h1 style="margin-top:20px">Las alertas de GeoBosques ya llegan con la causa que asigna <em>el modelo</em>.</h1>
+        <p>El polígono, la fecha y las hectáreas vienen de GeoBosques. La causa la asigna el modelo con el recorte de Sentinel-2. Si crees que es de otro tipo, la puedes sugerir en la ficha. Esa opinión no cambia la alerta: queda guardada para revisarla antes de ajustar el modelo.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="https://acr-atd.onrender.com/">Abrir el visor</a><a class="btn2" href="#alerta">Qué es una alerta</a></div>
       </div>
       <div class="mapcard">
         <div id="map" role="img" aria-label="Mapa satelital de Loreto alrededor de Iquitos con las Áreas de Conservación Regional y alertas de deforestación coloreadas por causa sugerida"></div>
         <div class="mtop">Loreto · ACR oficiales y alertas de octubre 2026</div>
         <div class="alertc" id="ficha">
-          <div><div class="meta" id="ficha-meta">Cargando alertas de GeoBosques…</div><div class="c" id="ficha-causa"><i class="dot" id="ficha-dot" style="background:#C41E3A;width:12px;height:12px"></i><span id="ficha-nombre">—</span></div><div class="meta" id="ficha-nota">Causa sugerida por la red. La alerta sigue pendiente hasta que la confirme el especialista.</div></div>
-          <div class="pct"><b id="ficha-pct">—</b><span class="meta" id="ficha-nivel">sugerencia</span></div>
+          <div><div class="meta" id="ficha-meta">Cargando alertas de GeoBosques…</div><div class="c" id="ficha-causa"><i class="dot" id="ficha-dot" style="background:#C41E3A;width:12px;height:12px"></i><span id="ficha-nombre">—</span></div><div class="meta" id="ficha-nota">Causa asignada por el modelo a partir de la imagen.</div></div>
+          <div class="pct"><b id="ficha-pct">—</b><span class="meta" id="ficha-nivel">modelo</span></div>
           <div class="leg"><span><i class="dot" style="background:#C41E3A"></i>Agricultura</span><span><i class="dot" style="background:#7EB6FF"></i>Natural</span><span><i class="dot" style="background:#D5D8DE"></i>Falsa alerta</span></div>
+          <form class="opinar" id="opinion">
+            <button type="button" class="abre" id="opinion-abrir">Si crees que es de otro tipo, sugiérela aquí</button>
+            <div id="opinion-caja" hidden>
+              <select id="opinion-causa" aria-label="Otro tipo de causa" required></select>
+              <input id="opinion-nota" type="text" maxlength="280" placeholder="Opcional, en una frase">
+              <input class="hp" id="opinion-empresa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="enviar" type="submit">Enviar opinión</button>
+            </div>
+            <p class="estado" id="opinion-estado"></p>
+          </form>
         </div>
       </div>
     </div>
@@ -96,7 +113,7 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="al" id="alerta">
   <div class="w">
     <div class="k">Qué es una alerta</div>
-    <h2 style="margin-top:12px">Una alerta dice dónde y cuánto. La causa la guarda el especialista.</h2>
+    <h2 style="margin-top:12px">GeoBosques marca el lugar. El modelo asigna la causa.</h2>
     <div class="trio">
       <div>
         <span class="n" style="color:#003DA5">1 · La alerta de GeoBosques</span>
@@ -111,14 +128,14 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
       </div>
       <div style="background:#003DA5;border-color:#003DA5;color:#EAF2EC">
         <span class="n" style="color:#F6C3CC">3 · Lo que propone la red</span>
-        <h3 style="color:#fff">Una causa y su probabilidad</h3>
-        <p style="color:#D6E4FA">La red mira el recorte posterior de Sentinel-2 y propone una causa del mismo listado que usa el especialista. En el visor se ve junto al antes y el después. Guardar es lo que la confirma.</p>
+        <h3 style="color:#fff">Ya asignada por el modelo</h3>
+        <p style="color:#D6E4FA">Con el recorte de Sentinel-2 el modelo le pone una causa y una probabilidad. Eso es lo que se publica. Si no te cierra, sugieres otro tipo en la misma ficha.</p>
       </div>
     </div>
     <div class="stat">
       <b>40</b>
-      <span>alertas de octubre 2026 caen dentro de las ACR de Loreto y ya tienen causa sugerida. Suman 7,02 ha. 39 siguen pendientes.</span>
-      <small>Polígonos de GeoBosques cargados en el visor, imágenes del 16 al 31 de octubre de 2026. La causa del mapa es la sugerencia de la red, no la clasificación oficial. Una alerta de Ampiyacu Apayacu ya fue guardada por el especialista.</small>
+      <span>alertas de octubre 2026 dentro de las ACR de Loreto, con la causa que ya asignó el modelo. Suman 7,02 ha.</span>
+      <small>Polígonos de GeoBosques, imágenes del 16 al 31 de octubre de 2026. La causa del mapa es la asignación del modelo. Una opinión distinta no la cambia sola.</small>
     </div>
   </div>
 </section>
@@ -135,23 +152,23 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 </style>
 <section class="sec" id="modelo">
   <div class="w">
-    <div class="k">Qué cambia para el especialista</div>
-    <h2 style="margin-top:12px">La red propone. Guardar es lo que deja la alerta validada.</h2>
+    <div class="k">Lo que se ve en público</div>
+    <h2 style="margin-top:12px">La causa ya está asignada. Si no te cierra, la sugieres.</h2>
     <div class="cmp">
       <div style="background:#fff;border:1px solid #E3E7E0">
-        <div style="font-weight:600;color:#66756C">Lo que trae GeoBosques</div>
+        <div style="font-weight:600;color:#66756C">Lo que publicamos</div>
         <ul>
-          <li><span style="color:#C41E3A">·</span>El polígono, la fecha de la imagen y las hectáreas.</li>
-          <li><span style="color:#C41E3A">·</span>Sin causa. La alerta entra pendiente.</li>
-          <li><span style="color:#C41E3A">·</span>El antes y el después hay que mirarlos para interpretar.</li>
+          <li><span style="color:#C41E3A">·</span>El polígono, la fecha y las hectáreas de GeoBosques.</li>
+          <li><span style="color:#C41E3A">·</span>La causa que el modelo ya asignó, con su probabilidad.</li>
+          <li><span style="color:#C41E3A">·</span>Eso queda. No hace falta que nadie suba una foto para verla.</li>
         </ul>
       </div>
       <div style="background:#003DA5;color:#EAF2EC">
-        <div style="font-weight:600;color:#D6E4FA">Lo que agrega el visor</div>
+        <div style="font-weight:600;color:#D6E4FA">Si crees que es de otro tipo</div>
         <ul>
-          <li><span style="color:#F6C3CC">✓</span>El mismo recuadro muestra el antes y el después de Sentinel-2.</li>
-          <li><span style="color:#F6C3CC">✓</span>La red propone una causa y marca si la confianza es alta o baja.</li>
-          <li><span style="color:#F6C3CC">✓</span>El especialista confirma o cambia la causa. Un Guardar la deja validada.</li>
+          <li><span style="color:#F6C3CC">✓</span>Lo dices en la ficha, como una opinión.</li>
+          <li><span style="color:#F6C3CC">✓</span>No cambia la causa que ya asignó el modelo.</li>
+          <li><span style="color:#F6C3CC">✓</span>Queda guardada y se revisa antes de ajustar la red.</li>
         </ul>
       </div>
     </div>
@@ -199,7 +216,7 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
       <div><span class="n">3 · Sugerencia</span><b>Causa y probabilidad</b><p>En una alerta nueva propone una causa y qué tan alta es esa probabilidad.</p></div>
       <div><span class="n">4 · Validación</span><b>Un Guardar cierra</b><p>El especialista confirma o cambia la causa. Eso deja la alerta validada.</p></div>
     </div>
-    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Las correcciones quedan guardadas y el siguiente entrenamiento las puede usar. La red no se reentrena sola con cada clic.</div>
+    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Una opinión pública no reentrena la red sola. Primero se revisa. El siguiente entrenamiento usa las causas que ya quedaron guardadas.</div>
   </div>
 </section>
 
@@ -213,12 +230,12 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;o
 <section class="sec" id="confianza">
   <div class="w">
     <div class="k">Cuánto confiar</div>
-    <h2 style="margin-top:12px">Alta o baja. En los dos casos decide el especialista.</h2>
-    <p class="lead">La red marca confianza alta solo si la probabilidad de esa causa pasa de 80 %. En octubre, dentro de las ACR, 2 alertas salieron altas y 38 bajas.</p>
+    <h2 style="margin-top:12px">Alta o baja, según la probabilidad de esa alerta.</h2>
+    <p class="lead">El modelo marca confianza alta solo si la probabilidad de esa causa pasa de 80 %. En octubre, dentro de las ACR, 2 alertas salieron altas y 38 bajas.</p>
     <div class="bands">
-      <div style="border-color:#003DA5"><div class="p" style="color:#003DA5">80 % o más</div><b>Confianza alta</b><p>La sugerencia se ve primero. Igual hay que mirar el antes y el después antes de guardar.</p></div>
-      <div style="border-color:#C41E3A"><div class="p" style="color:#C41E3A">Menos de 80 %</div><b>Confianza baja</b><p>La causa propuesta pesa menos. Conviene comparar las dos imágenes con más calma.</p></div>
-      <div style="border-color:#002868"><div class="p" style="color:#002868">Sin recorte</div><b>Sin sugerencia</b><p>Si no hay imagen posterior usable, la red no inventa una causa. Queda el polígono de GeoBosques.</p></div>
+      <div style="border-color:#003DA5"><div class="p" style="color:#003DA5">80 % o más</div><b>Confianza alta</b><p>El modelo está más seguro de la causa que asignó en esa alerta.</p></div>
+      <div style="border-color:#C41E3A"><div class="p" style="color:#C41E3A">Menos de 80 %</div><b>Confianza baja</b><p>La asignación se publica igual. La probabilidad de esa causa pesa menos.</p></div>
+      <div style="border-color:#002868"><div class="p" style="color:#002868">Sin recorte</div><b>Sin asignación</b><p>Si no hay imagen posterior usable, el modelo no inventa una causa. Queda el polígono de GeoBosques.</p></div>
     </div>
   </div>
 </section>
@@ -237,15 +254,15 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;pad
 <section>
   <div class="w">
     <div class="trust">
-      <div><b>Siempre decide una persona</b><p>La red sugiere. La causa oficial es la que queda cuando el especialista guarda.</p></div>
-      <div><b>Se ve como sugerencia</b><p>Mientras la alerta está pendiente, la causa del mapa no es la clasificación oficial.</p></div>
+      <div><b>Lo que se publica</b><p>La causa que se ve es la que asignó el modelo, con la información que ya tiene el sistema.</p></div>
+      <div><b>Si crees que es de otro tipo</b><p>La sugieres en la ficha. No pedimos foto ni que valides la alerta. Queda guardada para revisarla.</p></div>
       <div><b>Sin un acierto publicado</b><p>La probabilidad es de esa alerta. No publicamos un porcentaje de acierto de la red.</p></div>
     </div>
   </div>
 </section>
 <section class="cta">
   <div class="w">
-    <h2>Revisa las alertas de octubre 2026 con su causa sugerida.</h2>
+    <h2>Mira las alertas de octubre 2026 con la causa que asignó el modelo.</h2>
     <a href="https://acr-atd.onrender.com/">Abrir el visor de alertas</a>
   </div>
 </section>
@@ -260,6 +277,37 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;pad
 {
 const el = document.getElementById("map");
 const COL = {"Agricultura": "#C41E3A", "Natural": "#7EB6FF", "Falsa alerta": "#D5D8DE"};
+const CAUSAS = [[1,"Agricultura"],[2,"Ganadería"],[3,"Extracción forestal"],[4,"Extracción de fauna"],[5,"Hidrobiológicos"],[6,"Minería"],[7,"Hidrocarburos"],[8,"Turismo"],[9,"Energía"],[10,"Transporte"],[11,"Ocupación humana"],[12,"Restos arqueológicos"],[13,"Otros"],[14,"Natural"],[15,"Incendio antrópico"],[99,"Falsa alerta"]];
+let actual = null;
+document.getElementById("opinion-abrir").onclick = () => {
+  document.getElementById("opinion-caja").hidden = false;
+  document.getElementById("opinion-abrir").hidden = true;
+};
+document.getElementById("opinion").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const estado = document.getElementById("opinion-estado");
+  if (!actual) return;
+  estado.textContent = "Enviando…";
+  try {
+    const r = await fetch("/api/monitoreo/opinion", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        codigo: actual.codigo,
+        causaId: Number(document.getElementById("opinion-causa").value),
+        causaModelo: actual.causa,
+        nota: document.getElementById("opinion-nota").value.trim(),
+        empresa: document.getElementById("opinion-empresa").value,
+      }),
+    });
+    const data = await r.json().catch(() => ({}));
+    estado.textContent = r.ok
+      ? "Quedó registrada. No cambia la causa que asignó el modelo. La revisamos antes de ajustar la red."
+      : (data.detail || data.error || "No se pudo enviar. Inténtalo otra vez.");
+  } catch (e) {
+    estado.textContent = "No se pudo enviar. Inténtalo otra vez.";
+  }
+};
 function fecha(iso) {
   const [y, m, d] = String(iso || "").split("-");
   return d && m && y ? `${d}/${m}/${y}` : iso || "";
@@ -272,10 +320,16 @@ function ficha(p) {
   document.getElementById("ficha-nombre").textContent = p.causa || "Sin sugerencia";
   const pct = p.probabilidad == null ? "—" : `${Math.round(p.probabilidad * 100)} %`;
   document.getElementById("ficha-pct").textContent = pct;
-  document.getElementById("ficha-nivel").textContent = p.confiabilidad ? `sugerencia · ${p.confiabilidad}` : "sugerencia";
-  document.getElementById("ficha-nota").textContent = p.estado === "validada"
-    ? "Esta alerta ya fue guardada por el especialista. La causa del mapa sigue siendo la sugerencia de la red."
-    : "Causa sugerida por la red. La alerta sigue pendiente hasta que la confirme el especialista.";
+  document.getElementById("ficha-nivel").textContent = p.confiabilidad ? `modelo · ${p.confiabilidad}` : "modelo";
+  document.getElementById("ficha-nota").textContent = "Causa asignada por el modelo a partir de la imagen.";
+  actual = p;
+  document.getElementById("opinion-caja").hidden = true;
+  document.getElementById("opinion-abrir").hidden = false;
+  document.getElementById("opinion-estado").textContent = "";
+  document.getElementById("opinion-nota").value = "";
+  const sel = document.getElementById("opinion-causa");
+  sel.innerHTML = CAUSAS.filter((c) => c[1] !== p.causa)
+    .map((c) => `<option value="${c[0]}">${c[1]}</option>`).join("");
 }
 if (!window.L) {
   el.innerHTML = '<p style="color:#D6E4FA;padding:24px">El mapa no pudo cargarse.</p>';
