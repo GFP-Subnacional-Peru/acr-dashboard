@@ -3,376 +3,359 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alertas tempranas de deforestación · ACR de Loreto</title>
-<meta name="description" content="GeoBosques marca el polígono. Una red mira el recorte de Sentinel-2 y sugiere la causa. El especialista la confirma en el visor de las ACR de Loreto.">
+<title>Alertas tempranas de deforestación en ACR · GFP Subnacional</title>
+<meta name="description" content="Machine learning que sugiere la causal probable de las alertas tempranas de deforestación de GeoBosques en las Áreas de Conservación Regional de Loreto, San Martín y Cusco, para orientar la gestión del bosque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#F5F7F3;color:#10221A;font:16px/1.6 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0;letter-spacing:-.02em}
-a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #C41E3A;outline-offset:3px}
-.w{max-width:1200px;margin:0 auto;padding:0 28px}
-.k{font-size:13px;font-weight:600;color:#003DA5}
-.btn{display:inline-block;background:#C41E3A;color:#fff;font-weight:600;padding:14px 22px;border-radius:10px;text-decoration:none}
-.btn2{display:inline-block;color:#fff;font-weight:600;padding:14px 22px;border-radius:10px;text-decoration:none;border:1px solid rgba(255,255,255,.3)}
+body{margin:0;background:#F6F8F4;color:#12263A;font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif}
+a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #C2410C;outline-offset:3px}
+.w{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2{margin:0;letter-spacing:-.025em;font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
+.btn{display:inline-block;background:#C2410C;color:#fff;font-weight:700;font-size:16px;padding:15px 26px;border-radius:10px;text-decoration:none;border:0;cursor:pointer}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.sec{padding:88px 0}
+.c{text-align:center}.c h2{margin:0 auto}
+.sub{font-size:17px;color:#5B6B7C;margin:12px auto 0;max-width:620px}
+.src{margin-top:18px;font-size:12px;color:#8A97A6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Encabezado y portada -->
+<!-- Barra -->
 <style>
-.hero{background:#003DA5;color:#EAF2EC}
-.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:22px 0}
-.nav b{font-family:'Space Grotesk',sans-serif;font-size:17px}
-.nav nav{display:flex;flex-wrap:wrap;gap:22px;font-size:14px}.nav nav a{text-decoration:none;color:#D6E4FA}
-.hgrid{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:40px 0 88px}
-.hgrid>div:first-child{flex:1 1 420px}
-.hero h1{font-size:clamp(38px,5vw,58px);line-height:1.04}
-.hero h1 em{font-style:normal;color:#C41E3A}
-.hero p{font-size:18px;color:#B9D0C2;max-width:540px;margin:22px 0 32px}
-.src{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#CFE3D6;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 12px}
-.mapcard{flex:1 1 460px;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);background:#002868;height:560px}
-#map{position:absolute;inset:0;background:#002868}
-.mtop{position:absolute;left:14px;top:14px;z-index:500;background:rgba(11,42,32,.85);color:#EAF2EC;border-radius:10px;padding:8px 12px;font-size:13px;backdrop-filter:blur(4px)}
-.mtop b{display:block;font-size:14px}
-.alertc{position:absolute;left:14px;right:14px;bottom:14px;z-index:500;background:#fff;color:#10221A;border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.alertc .meta{font-size:12px;color:#66756C}
-.alertc .c{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
-.alertc .pct{margin-left:auto;text-align:right}
-.alertc .pct b{font-family:'Space Grotesk',sans-serif;font-size:26px;color:#C2410C;display:block;line-height:1}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#5A6A60;flex-basis:100%;border-top:1px solid #ECEFEA;padding-top:10px}
-.leg span{display:flex;align-items:center;gap:5px}
-.opinar{flex-basis:100%;display:flex;flex-direction:column;gap:8px;border-top:1px solid #ECEFEA;padding-top:10px}
-.opinar button,.opinar select,.opinar input{font:inherit}
-.opinar .abre{background:none;border:0;padding:0;color:#003DA5;font-weight:600;text-align:left;cursor:pointer}
-.opinar select,.opinar input[type=text]{width:100%;border:1px solid #D5DDD6;border-radius:8px;padding:8px 10px}
-.opinar .enviar{background:#C41E3A;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
-.opinar .estado{font-size:12px;color:#3E5248;margin:0}
-.hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
-.leaflet-container{font:inherit}
-.lbl{background:none;border:0;box-shadow:none;color:#fff;font-weight:600;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap}
-.lbl:before{display:none}
-@media(max-width:600px){.mapcard{height:460px}}
+.top{background:#0F3B2C;color:#fff}
+.top .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.top b{font-size:17px}
+.top nav{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:600}
+.top nav a{text-decoration:none;padding:8px 14px;border-radius:8px}
+.top nav a:first-child{background:rgba(255,255,255,.14)}
 </style>
-<header class="hero">
-  <div class="w">
-    <div class="nav">
-      <b>GFP Subnacional · Loreto</b>
-      <nav aria-label="Secciones"><a href="#alerta">La alerta</a><a href="#modelo">La sugerencia</a><a href="#aprende">Cómo aprende</a><a href="https://acr-atd.onrender.com/">Visor</a></nav>
+<div class="top"><div class="w">
+  <b>Alertas de Deforestación en ACR</b>
+  <nav aria-label="Secciones"><a href="#">Inicio</a><a href="#modelo">El modelo</a><a href="#como">Cómo funciona</a><a href="https://acr-atd.onrender.com/">Visor</a><a href="#mejorar">Ayúdanos a mejorar</a></nav>
+</div></div>
+
+<!-- Portada -->
+<style>
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding:60px 0 72px}
+.hero>div:first-child{flex:1 1 380px}
+.hero h1{font-size:clamp(38px,4.6vw,56px);line-height:1.04;color:#12263A}
+.hero h1 span{color:#C2410C}
+.hero p{font-size:19px;color:#44546A;margin:20px 0 28px;max-width:460px}
+.tagz{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tagz span{font-size:13px;font-weight:600;background:#E4EEE3;color:#0F3B2C;border-radius:99px;padding:6px 12px}
+.tagz span.ai{background:#0F3B2C;color:#fff}
+.kpi{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 32px}
+.kpi b{display:block;font-size:34px;font-weight:800;line-height:1;color:#0F3B2C}
+.kpi b.o{color:#C2410C}
+.kpi span{font-size:13px;color:#6B7A8C;font-weight:600}
+.card{flex:1 1 480px;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(18,38,58,.12);overflow:hidden}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;font-weight:700}
+.card .hd small{font-weight:500;color:#6B7A8C;font-size:12px}
+#map{height:540px;background:#DCE6DA}
+.card .ft{padding:14px 20px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#44546A;align-items:center}
+.card .ft span{display:flex;align-items:center;gap:6px}
+.card .ft em{font-style:normal;color:#8A97A6;flex-basis:100%;font-size:12px}
+.leaflet-container{font:inherit}
+.lbl{background:none;border:0;box-shadow:none;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap;padding:0}
+.lbl:before{display:none}
+.lbl.dpt{color:#FFE2A8;font-size:11px;letter-spacing:.08em}
+.pop{font-size:12px;color:#44546A;line-height:1.45}
+.pop b{display:block;font-size:14px;color:#12263A;margin-bottom:2px}
+.leaflet-popup-content{margin:10px 14px}
+@media(max-width:600px){#map{height:440px}}
+</style>
+<main class="w">
+  <section class="hero">
+    <div>
+      <div class="tagz"><span class="ai">Inteligencia artificial</span><span>Loreto</span><span>San Martín</span><span>Cusco</span></div>
+      <h1>Descubre qué está detrás de cada alerta <span>en tu ACR.</span></h1>
+      <p>Un modelo de machine learning te sugiere la causal más probable, para que decidas dónde y cómo actuar primero.</p>
+      <a class="btn" href="https://acr-atd.onrender.com/">Explora las alertas</a>
     </div>
-    <div class="hgrid">
-      <div>
-        <span class="src"><i class="dot" style="background:#C41E3A"></i>Alertas tempranas de deforestación · GeoBosques (MINAM)</span>
-        <h1 style="margin-top:20px">Las alertas de GeoBosques ya llegan con la causa que asigna <em>el modelo</em>.</h1>
-        <p>El polígono, la fecha y las hectáreas vienen de GeoBosques. La causa la asigna el modelo con el recorte de Sentinel-2. Si crees que es de otro tipo, la puedes sugerir en la ficha. Esa opinión no cambia la alerta: queda guardada para revisarla antes de ajustar el modelo.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="https://acr-atd.onrender.com/">Abrir el visor</a><a class="btn2" href="#alerta">Qué es una alerta</a></div>
+    <div class="card">
+      <div class="hd"><span id="map-cuenta">Áreas de Conservación Regional</span><small>Toca un área</small></div>
+      <div id="map" role="img" aria-label="Mapa satelital con los límites de las nueve Áreas de Conservación Regional de Loreto, San Martín y Cusco"></div>
+      <div class="ft">
+        <span><i class="dot" style="background:#BFF0D2;border:1px solid #2E7D4F"></i>Área de Conservación Regional</span>
+              </div>
+    </div>
+  </section>
+</main>
+
+<!-- Cómo funciona -->
+<style>
+.steps{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;margin-top:48px}
+.step{flex:1 1 260px;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.tile{width:100%;aspect-ratio:4/3;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(18,38,58,.08);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.step b{font-size:19px}
+.step small{display:block;font-size:14px;color:#6B7A8C;margin-top:2px}
+.arrow{flex:none;color:#C2410C}
+@media(max-width:900px){.arrow{transform:rotate(90deg)}}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px}
+.icons span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#44546A;font-weight:600}
+.icons i{width:46px;height:46px;border-radius:12px;background:#E9F1E7;display:flex;align-items:center;justify-content:center}
+.res{width:82%;background:#fff;border:1px solid #E6EAE4;border-radius:14px;padding:16px;text-align:left}
+.res .m{font-size:12px;color:#6B7A8C}
+.res .t{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.res .bar{height:8px;border-radius:4px;background:#EEF1EC}.res .bar b{display:block;height:8px;border-radius:4px;background:#E53935;width:78%}
+.res .p{display:flex;justify-content:space-between;font-size:12px;color:#6B7A8C;margin-top:6px}.res .p strong{color:#C2410C;font-size:14px}
+.causes{margin-top:48px;background:#fff;border-radius:18px;padding:26px;text-align:left}
+.causes h3{margin:0 0 14px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:14px;font-weight:600;background:#fff;border:1px solid #E1E6DF;border-radius:99px;padding:7px 13px}
+.chips span.n{border-color:#1E88E5;color:#1565C0}.chips span.f{border-color:#9E9E9E;color:#616161}
+.base{margin:20px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;color:#0F3B2C;background:#E4EEE3;border-radius:16px;padding:14px 20px;width:fit-content;max-width:100%;text-align:left}
+.base svg{flex:none}
+</style>
+<section class="sec" id="modelo" style="background:#fff">
+  <div class="w c">
+    <h2>De la alerta a la causal, en segundos</h2>
+    <p class="sub">El modelo revisa cada alerta como lo haría un especialista, pero en todas a la vez.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="tile" style="background:#1F4A33">
+          <svg viewBox="0 0 240 180" width="100%" height="100%" role="img" aria-label="Imagen satelital con un área de bosque perdido marcada">
+            <rect width="240" height="180" fill="#25553A"/>
+            <g fill="#1C4630"><circle cx="30" cy="30" r="16"/><circle cx="80" cy="20" r="14"/><circle cx="200" cy="40" r="18"/><circle cx="40" cy="140" r="18"/><circle cx="180" cy="150" r="16"/><circle cx="215" cy="110" r="12"/><circle cx="120" cy="160" r="12"/></g>
+            <g fill="#2F6646"><circle cx="60" cy="80" r="12"/><circle cx="160" cy="25" r="10"/><circle cx="90" cy="130" r="10"/><circle cx="210" cy="80" r="9"/></g>
+            <path d="M0 120 C60 100 90 150 160 120 S220 100 240 108" fill="none" stroke="#6E9CC0" stroke-width="7"/>
+            <path d="M96 58 L150 50 L160 96 L104 104 Z" fill="#C9A77A"/>
+            <path d="M96 58 L150 50 L160 96 L104 104 Z" fill="none" stroke="#FB8C00" stroke-width="3"/>
+            <circle cx="128" cy="77" r="30" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"/>
+          </svg>
+        </div>
+        <div><b>Llega la alerta</b><small>Pérdida de bosque detectada</small></div>
       </div>
-      <div class="mapcard">
-        <div id="map" role="img" aria-label="Mapa satelital de Loreto alrededor de Iquitos con las Áreas de Conservación Regional y alertas de deforestación coloreadas por causa sugerida"></div>
-        <div class="mtop">Loreto · ACR oficiales y alertas de octubre 2026</div>
-        <div class="alertc" id="ficha">
-          <div><div class="meta" id="ficha-meta">Cargando alertas de GeoBosques…</div><div class="c" id="ficha-causa"><i class="dot" id="ficha-dot" style="background:#C41E3A;width:12px;height:12px"></i><span id="ficha-nombre">—</span></div><div class="meta" id="ficha-nota">Causa asignada por el modelo a partir de la imagen.</div></div>
-          <div class="pct"><b id="ficha-pct">—</b><span class="meta" id="ficha-nivel">modelo</span></div>
-          <div class="leg"><span><i class="dot" style="background:#C41E3A"></i>Agricultura</span><span><i class="dot" style="background:#7EB6FF"></i>Natural</span><span><i class="dot" style="background:#D5D8DE"></i>Falsa alerta</span></div>
-          <form class="opinar" id="opinion">
-            <button type="button" class="abre" id="opinion-abrir">Si crees que es de otro tipo, sugiérela aquí</button>
-            <div id="opinion-caja" hidden>
-              <select id="opinion-causa" aria-label="Otro tipo de causa" required></select>
-              <input id="opinion-nota" type="text" maxlength="280" placeholder="Opcional, en una frase">
-              <input class="hp" id="opinion-empresa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <button class="enviar" type="submit">Enviar opinión</button>
-            </div>
-            <p class="estado" id="opinion-estado"></p>
-          </form>
+      <svg class="arrow" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
+      <div class="step">
+        <div class="tile">
+          <div class="icons">
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Imagen</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="6"/></svg></i>Forma</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M5 21 10 3M19 21 14 3"/></svg></i>Vías</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M2 9c3-2 5 2 8 0s5-2 8 0 3 0 4 0M2 15c3-2 5 2 8 0s5-2 8 0 3 0 4 0"/></svg></i>Ríos</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></i>Historia</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 20l4-9 3 5 2-3 3 7"/></svg></i>Minería</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M3 20 21 6v14z"/></svg></i>Pendiente</span>
+            <span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3B2C" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg></i>Nubes</span>
+          </div>
+        </div>
+        <div><b>El modelo analiza</b><small>Imagen, territorio e historia</small></div>
+      </div>
+      <svg class="arrow" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
+      <div class="step">
+        <div class="tile" style="background:#F3F6F1">
+          <div class="res">
+            <div class="m">Causal probable · ejemplo</div>
+            <div class="t"><i class="dot" style="background:#E53935;width:12px;height:12px"></i>Agricultura</div>
+            <div class="bar"><b></b></div>
+            <div class="p"><span>Confianza</span><strong>78 %</strong></div>
+          </div>
+        </div>
+        <div><b>Sugiere la causal</b><small>Con su nivel de confianza</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cómo funciona el modelo -->
+<style>
+.ml{background:#0F3B2C;color:#fff}
+.ml .w{padding-top:88px;padding-bottom:88px}
+.ml h2{color:#fff;max-width:760px}
+.ml .lead{color:#BFD6C7;font-size:17px;margin:12px 0 0;max-width:640px}
+.mlg{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px;margin-top:44px}
+.mlc{flex:1 1 300px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.mlc .k{font-size:12px;font-weight:700;color:#F5B43C;letter-spacing:.04em}
+.mlc h3{margin:0;font-size:22px}
+.mlc p{margin:0;font-size:15px;color:#CFE1D5}
+.mla{flex:none;align-self:center;color:#F5B43C}
+@media(max-width:1000px){.mla{transform:rotate(90deg);margin:0 auto}}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.srcs span{font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:4px 8px}
+.net{display:block;margin:4px auto 0}
+.pb{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pr{display:grid;grid-template-columns:120px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:13px}
+.pr i{height:8px;border-radius:4px;background:rgba(255,255,255,.14);display:block}
+.pr i b{display:block;height:8px;border-radius:4px;background:#F5B43C}
+.pr span:last-child{text-align:right;color:#CFE1D5}
+.chips2{margin-top:40px}
+.chips2 h3{font-size:18px;margin:0 0 14px}
+.chips2 div{display:flex;flex-wrap:wrap;gap:8px}
+.chips2 span{font-size:14px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 13px}
+.train{margin-top:40px;background:#F5B43C;color:#1A1305;border-radius:20px;padding:28px}
+.train h3{margin:0 0 18px;font-size:20px}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:800px){.tg{grid-template-columns:minmax(0,1fr)}}
+.tc{display:flex;gap:14px;align-items:flex-start}
+.tc i{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
+.tc b{display:block;font-size:16px}
+.tc p{margin:6px 0 0;font-size:14px;color:#3A2C0A}
+</style>
+<section class="ml" id="como">
+  <div class="w">
+    <h2>¿Cómo sugiere el modelo la causal?</h2>
+    <p class="lead">Usa aprendizaje automático (machine learning) para reconocer los patrones que deja cada tipo de pérdida de bosque.</p>
+    <div class="mlg">
+      <div class="mlc">
+        <span class="k">EL PUNTO DE PARTIDA</span>
+        <h3>Fuentes públicas</h3>
+        <p>Alertas tempranas, imágenes satelitales y capas del territorio.</p>
+        <div class="srcs"><span>GeoBosques · MINAM</span><span>Landsat</span><span>Sentinel-2</span><span>Límites de ACR</span><span>Vías</span><span>Ríos</span><span>Línea base de deforestación</span></div>
+      </div>
+      <svg class="mla" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
+      <div class="mlc">
+        <span class="k">EL ANÁLISIS</span>
+        <h3>Modelo de machine learning</h3>
+        <p>Aprende de las alertas que los especialistas ya clasificaron y reconoce esos patrones en las nuevas.</p>
+        <svg class="net" width="200" height="96" viewBox="0 0 200 96" aria-hidden="true">
+          <g stroke="rgba(255,255,255,.25)" stroke-width="1">
+            <path d="M20 16 100 12M20 16 100 48M20 16 100 84M20 48 100 12M20 48 100 48M20 48 100 84M20 80 100 12M20 80 100 48M20 80 100 84M100 12 180 48M100 48 180 48M100 84 180 48"/>
+          </g>
+          <g fill="#fff"><circle cx="20" cy="16" r="6"/><circle cx="20" cy="48" r="6"/><circle cx="20" cy="80" r="6"/><circle cx="100" cy="12" r="6"/><circle cx="100" cy="48" r="6"/><circle cx="100" cy="84" r="6"/></g>
+          <circle cx="180" cy="48" r="9" fill="#F5B43C"/>
+        </svg>
+      </div>
+      <svg class="mla" width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h26" stroke="currentColor" stroke-width="4"/><path d="M24 4l10 8-10 8" fill="currentColor"/></svg>
+      <div class="mlc">
+        <span class="k">EL RESULTADO</span>
+        <h3>Causal probable por alerta</h3>
+        <p>La probabilidad de cada causal. La más alta es la sugerencia.</p>
+        <div class="pb" aria-label="Ejemplo de probabilidades por causal">
+          <div class="pr"><span>Agricultura</span><i><b style="width:78%"></b></i><span>78 %</span></div>
+          <div class="pr"><span>Ganadería</span><i><b style="width:12%;opacity:.6"></b></i><span>12 %</span></div>
+          <div class="pr"><span>Extracción forestal</span><i><b style="width:6%;opacity:.45"></b></i><span>6 %</span></div>
+          <div class="pr"><span>Otras</span><i><b style="width:4%;opacity:.35"></b></i><span>4 %</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chips2">
+      <h3>Causales que reconoce, según la clasificación de GFP</h3>
+      <div><span>Agricultura</span><span>Ganadería</span><span>Extracción forestal</span><span>Extracción de fauna</span><span>Hidrobiológicos</span><span>Minería</span><span>Hidrocarburos</span><span>Turismo</span><span>Energía</span><span>Transporte</span><span>Ocupación humana</span><span>Restos arqueológicos</span><span>Incendio antrópico</span><span>Otros</span><span>Natural</span><span>Falsa alerta</span></div>
+    </div>
+    <div class="train">
+      <h3>¿De dónde aprende el modelo?</h3>
+      <div class="tg">
+        <div class="tc">
+          <i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1305" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></i>
+          <div><b>Línea base de deforestación de cada ACR</b><p>Es el registro histórico de la pérdida de bosque en cada área, con sus causales identificadas. Le enseña al modelo cómo se ve cada causal en ese territorio: dónde ocurre, qué forma tiene y qué hay alrededor.</p></div>
+        </div>
+        <div class="tc">
+          <i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1305" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></i>
+          <div><b>Alertas ya clasificadas por los especialistas</b><p>Cada alerta que un especialista revisa y clasifica, en gabinete o en campo, se convierte en un nuevo ejemplo. Con cada actualización, el modelo aprende de esas decisiones y acierta más.</p></div>
         </div>
       </div>
     </div>
   </div>
-</header>
+</section>
 
-<!-- Qué es una alerta -->
+<!-- Qué hacer -->
 <style>
-.al{padding:88px 0 40px}
-.al h2{font-size:clamp(30px,3.8vw,44px);line-height:1.1;max-width:780px}
-.trio{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px;margin-top:44px}
-.trio>div{flex:1 1 280px;background:#fff;border:1px solid #E3E7E0;border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:10px}
-.trio .n{font-size:13px;font-weight:600}
-.trio h3{font-size:22px}
-.trio p{margin:0;font-size:15px;color:#4A5A50}
-.trio ul{margin:4px 0 0;padding-left:18px;font-size:15px;color:#4A5A50}
-.stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-top:40px;padding:28px 0;border-top:1px solid #E3E7E0;border-bottom:1px solid #E3E7E0}
-.stat b{font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,5vw,56px);line-height:1;color:#003DA5}
-.stat span{font-size:17px;color:#4A5A50;max-width:560px}
-.stat small{flex-basis:100%;font-size:13px;color:#7A887F}
+.lvls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
+.lvl{flex:1 1 240px;max-width:340px;border-radius:18px;padding:26px 24px;color:#fff;text-align:left}
+.lvl small{display:block;font-size:13px;opacity:.85;font-weight:600}
+.lvl b{display:block;font-size:24px;margin-top:6px}
+.meter{display:flex;gap:4px;margin-top:16px}.meter i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}.meter i.on{background:#fff}
 </style>
-<section class="al" id="alerta">
-  <div class="w">
-    <div class="k">Qué es una alerta</div>
-    <h2 style="margin-top:12px">GeoBosques marca el lugar. El modelo asigna la causa.</h2>
-    <div class="trio">
-      <div>
-        <span class="n" style="color:#003DA5">1 · La alerta de GeoBosques</span>
-        <h3>Dónde, cuándo y cuánto</h3>
-        <p>El Programa Bosques del MINAM compara imágenes Landsat y publica el polígono donde desapareció la cubierta de bosque.</p>
-        <ul><li>Polígono del área perdida</li><li>Fecha de la imagen</li><li>Superficie en hectáreas</li></ul>
-      </div>
-      <div style="background:#FDECEE;border-color:#F3C4CB">
-        <span class="n" style="color:#C41E3A">2 · Lo que no trae</span>
-        <h3>La causa</h3>
-        <p>El polígono no dice si la pérdida fue natural o por actividad humana, ni de qué tipo. Esa causa no viene con la alerta.</p>
-      </div>
-      <div style="background:#003DA5;border-color:#003DA5;color:#EAF2EC">
-        <span class="n" style="color:#F6C3CC">3 · Lo que propone la red</span>
-        <h3 style="color:#fff">Ya asignada por el modelo</h3>
-        <p style="color:#D6E4FA">Con el recorte de Sentinel-2 el modelo le pone una causa y una probabilidad. Eso es lo que se publica. Si no te cierra, sugieres otro tipo en la misma ficha.</p>
-      </div>
-    </div>
-    <div class="stat">
-      <b>40</b>
-      <span>alertas de octubre 2026 dentro de las ACR de Loreto, con la causa que ya asignó el modelo. Suman 7,02 ha.</span>
-      <small>Polígonos de GeoBosques, imágenes del 16 al 31 de octubre de 2026. La causa del mapa es la asignación del modelo. Una opinión distinta no la cambia sola.</small>
+<section class="sec">
+  <div class="w c">
+    <h2>Y orienta qué hacer</h2>
+    <div class="lvls">
+      <div class="lvl" style="background:#1E6B4A"><small>Confianza alta</small><b>Actuar</b><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="lvl" style="background:#B7791F"><small>Confianza media</small><b>Revisar la imagen</b><div class="meter"><i class="on"></i><i class="on"></i><i></i></div></div>
+      <div class="lvl" style="background:#B4441B"><small>Confianza baja</small><b>Ir a campo</b><div class="meter"><i class="on"></i><i></i><i></i></div></div>
     </div>
   </div>
 </section>
 
-<!-- Antes y ahora -->
-<style>
-.sec{padding:88px 0}
-.sec h2{font-size:clamp(30px,3.8vw,44px);line-height:1.1;max-width:760px}
-.lead{font-size:18px;color:#4A5A50;max-width:640px;margin:16px 0 0}
-.cmp{display:flex;flex-wrap:wrap;gap:20px;margin-top:44px}
-.cmp>div{flex:1 1 320px;border-radius:16px;padding:28px}
-.cmp ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:16px}
-.cmp li{display:flex;gap:12px}
-</style>
-<section class="sec" id="modelo">
-  <div class="w">
-    <div class="k">Lo que se ve en público</div>
-    <h2 style="margin-top:12px">La causa ya está asignada. Si no te cierra, la sugieres.</h2>
-    <div class="cmp">
-      <div style="background:#fff;border:1px solid #E3E7E0">
-        <div style="font-weight:600;color:#66756C">Lo que publicamos</div>
-        <ul>
-          <li><span style="color:#C41E3A">·</span>El polígono, la fecha y las hectáreas de GeoBosques.</li>
-          <li><span style="color:#C41E3A">·</span>La causa que el modelo ya asignó, con su probabilidad.</li>
-          <li><span style="color:#C41E3A">·</span>Eso queda. No hace falta que nadie suba una foto para verla.</li>
-        </ul>
-      </div>
-      <div style="background:#003DA5;color:#EAF2EC">
-        <div style="font-weight:600;color:#D6E4FA">Si crees que es de otro tipo</div>
-        <ul>
-          <li><span style="color:#F6C3CC">✓</span>Lo dices en la ficha, como una opinión.</li>
-          <li><span style="color:#F6C3CC">✓</span>No cambia la causa que ya asignó el modelo.</li>
-          <li><span style="color:#F6C3CC">✓</span>Queda guardada y se revisa antes de ajustar la red.</li>
-        </ul>
-      </div>
-    </div>
+<!-- Aliados -->
+<section style="background:#fff;border-top:1px solid #E1E6DF">
+  <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px 56px;padding-top:36px;padding-bottom:36px">
+    <img src="https://acr-atd.onrender.com/img/gfp.png" alt="GFP Subnacional" style="height:54px;width:auto">
+    <img src="https://acr-atd.onrender.com/img/seco.png" alt="Cooperación Económica Suiza (SECO)" style="height:54px;width:auto">
+    <img src="https://acr-atd.onrender.com/img/basel.png" alt="Basel Institute on Governance" style="height:46px;width:auto">
   </div>
 </section>
 
-<!-- Qué mira el modelo -->
+<!-- Ayúdanos a mejorar -->
 <style>
-.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:44px;background:#E3E7E0;border-radius:16px;overflow:hidden}
-@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.feats div{background:#fff;padding:24px}
-.feats svg{display:block;margin-bottom:14px}
-.feats b{display:block;font-size:16px}.feats p{margin:6px 0 0;font-size:14px;color:#5A6A60}
+.help{background:#0F3B2C;color:#fff}
+.help .w{display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;padding-top:64px;padding-bottom:40px}
+.help .l{flex:1 1 320px}
+.help h2{color:#fff;font-size:clamp(30px,3.6vw,42px)}
+.help .l p{color:#BFD6C7;margin:8px 0 0;font-size:16px}
+.help .r{flex:1 1 420px;font-size:15px;color:#E3EEE6}
+.help .r p{margin:0 0 14px}
+.help .cta{display:inline-block;background:#fff;color:#0F3B2C;font-weight:700;padding:12px 20px;border-radius:8px;text-decoration:none;margin-top:6px}
+.help .mail{display:block;margin-top:14px;font-size:14px;color:#BFD6C7}
+.help .ini{flex-basis:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:20px;font-size:13px;color:#BFD6C7}
+.help .ini b{color:#fff}
 </style>
-<section class="sec" style="padding-top:0">
+<section class="help" id="mejorar">
   <div class="w">
-    <div class="k">Qué mira la red</div>
-    <h2 style="margin-top:12px">La red mira el recorte de la imagen posterior.</h2>
-    <div class="feats">
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 9-7"/></svg><b>Recorte posterior</b><p>La imagen de Sentinel-2 del día de la alerta. Es lo que la red ve para proponer la causa.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg><b>Antes y después</b><p>El mismo recuadro, en dos fechas. Lo compara el especialista. La red no reemplaza esa mirada.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>El mismo listado</b><p>Propone una causa del catálogo del visor: agricultura, natural, falsa alerta y las demás.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003DA5" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M5 8h14M7 16h10"/></svg><b>Probabilidad de esa alerta</b><p>80 % o más se marca como confianza alta. Por debajo, baja. No es un acierto general de la red.</p></div>
+    <div class="l"><h2>Ayúdanos a mejorar</h2><p>Comparte tus datos, ideas y experiencia.</p></div>
+    <div class="r">
+      <p>Ponemos esta herramienta y su metodología a disposición de los gobiernos regionales, los equipos de las ACR, investigadores, la academia y personas interesadas para su revisión y aportes.</p>
+      <p>Queremos mejorarla con información de campo más completa y con el apoyo de autoridades, comunidades y universidades. ¿Tienes datos, experiencia o propuestas para aportar?</p>
+      <a class="cta" href="mailto:[correo-del-equipo]">Contactar al equipo</a>
+      <span class="mail">[correo-del-equipo]</span>
     </div>
+    <div class="ini">Una iniciativa del <b>Programa GFP Subnacional</b>, que cuenta con el apoyo de Suiza, a través de su Cooperación Económica, y es implementado por el <b>Basel Institute on Governance</b>.</div>
   </div>
 </section>
 
-<!-- Cómo aprende -->
-<style>
-.learn{background:#003DA5;color:#EAF2EC}
-.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin-top:48px}
-.loop>div{flex:1 1 200px;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px}
-.loop .n{font-family:'Space Grotesk',sans-serif;font-size:14px;color:#C41E3A}
-.loop b{font-size:18px}.loop p{margin:0;font-size:14px;color:#B9D0C2}
-.back{margin-top:16px;border:1px dashed rgba(255,255,255,.55);border-radius:16px;padding:16px 22px;color:#F6C3CC;font-size:15px;display:flex;gap:12px;align-items:center}
-</style>
-<section class="sec learn" id="aprende">
-  <div class="w">
-    <div class="k" style="color:#D6E4FA">Cómo aprende</div>
-    <h2 style="margin-top:12px;color:#fff">Aprende de las causas que el especialista ya guardó.</h2>
-    <p class="lead" style="color:#D6E4FA">No reemplaza a nadie. Si una alerta no tiene recorte, la red no inventa una causa.</p>
-    <div class="loop">
-      <div><span class="n">1 · Historial</span><b>Alertas ya clasificadas</b><p>Entran el recorte posterior y la causa que guardó el especialista.</p></div>
-      <div><span class="n">2 · Entrenamiento</span><b>Repetir esa causa</b><p>La red aprende a proponer, a partir de la imagen, la causa que ya se registró.</p></div>
-      <div><span class="n">3 · Sugerencia</span><b>Causa y probabilidad</b><p>En una alerta nueva propone una causa y qué tan alta es esa probabilidad.</p></div>
-      <div><span class="n">4 · Validación</span><b>Un Guardar cierra</b><p>El especialista confirma o cambia la causa. Eso deja la alerta validada.</p></div>
-    </div>
-    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Una opinión pública no reentrena la red sola. Primero se revisa. El siguiente entrenamiento usa las causas que ya quedaron guardadas.</div>
-  </div>
-</section>
-
-<!-- Confianza -->
-<style>
-.bands{display:flex;flex-wrap:wrap;gap:12px;margin-top:44px}
-.bands>div{flex:1 1 280px;border-radius:16px;padding:26px;background:#fff;border-top:6px solid}
-.bands .p{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700}
-.bands b{display:block;font-size:18px;margin-top:6px}.bands p{margin:6px 0 0;font-size:15px;color:#5A6A60}
-</style>
-<section class="sec" id="confianza">
-  <div class="w">
-    <div class="k">Cuánto confiar</div>
-    <h2 style="margin-top:12px">Alta o baja, según la probabilidad de esa alerta.</h2>
-    <p class="lead">El modelo marca confianza alta solo si la probabilidad de esa causa pasa de 80 %. En octubre, dentro de las ACR, 2 alertas salieron altas y 38 bajas.</p>
-    <div class="bands">
-      <div style="border-color:#003DA5"><div class="p" style="color:#003DA5">80 % o más</div><b>Confianza alta</b><p>El modelo está más seguro de la causa que asignó en esa alerta.</p></div>
-      <div style="border-color:#C41E3A"><div class="p" style="color:#C41E3A">Menos de 80 %</div><b>Confianza baja</b><p>La asignación se publica igual. La probabilidad de esa causa pesa menos.</p></div>
-      <div style="border-color:#002868"><div class="p" style="color:#002868">Sin recorte</div><b>Sin asignación</b><p>Si no hay imagen posterior usable, el modelo no inventa una causa. Queda el polígono de GeoBosques.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- Transparencia y cierre -->
-<style>
-.trust{display:flex;flex-wrap:wrap;gap:40px;padding:56px 0;border-top:1px solid #E3E7E0}
-.trust>div{flex:1 1 280px}.trust b{display:block;font-size:17px;margin-bottom:6px}.trust p{margin:0;font-size:15px;color:#5A6A60}
-.cta{background:#C41E3A;color:#fff}
-.cta .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-top:56px;padding-bottom:56px}
-.cta h2{font-size:clamp(26px,3vw,36px);max-width:640px}
-.cta a{background:#003DA5;color:#fff;font-weight:600;padding:15px 24px;border-radius:10px;text-decoration:none}
-footer{background:#003DA5;color:#A8C4B3;font-size:14px}
-footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:26px;padding-bottom:26px}
-</style>
-<section>
-  <div class="w">
-    <div class="trust">
-      <div><b>Lo que se publica</b><p>La causa que se ve es la que asignó el modelo, con la información que ya tiene el sistema.</p></div>
-      <div><b>Si crees que es de otro tipo</b><p>La sugieres en la ficha. No pedimos foto ni que valides la alerta. Queda guardada para revisarla.</p></div>
-      <div><b>Sin un acierto publicado</b><p>La probabilidad es de esa alerta. No publicamos un porcentaje de acierto de la red.</p></div>
-    </div>
-  </div>
-</section>
-<section class="cta">
-  <div class="w">
-    <h2>Mira las alertas de octubre 2026 con la causa que asignó el modelo.</h2>
-    <a href="https://acr-atd.onrender.com/">Abrir el visor de alertas</a>
-  </div>
-</section>
-<footer>
-  <div class="w">
-    <span>Áreas de Conservación Regional de Loreto · GFP Subnacional, con el apoyo de SECO y Basel Institute on Governance</span>
-    <span>Alertas: GeoBosques, Programa Bosques (MINAM) · Imágenes: Landsat y Sentinel-2</span>
-  </div>
-</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
+const NOMBRES = {
+  ACR_AA: ["Ampiyacu Apayacu", "Loreto", "right"],
+  ACR_ANPCH: ["Alto Nanay Pintuyacu Chambira", "Loreto", "left"],
+  ACR_CTT: ["Comunal Tamshiyacu Tahuayo", "Loreto", "right"],
+  ACR_MK: ["Maijuna Kichwa", "Loreto", "top"],
+  ACR_MPA: ["Medio Putumayo Algodón", "Loreto", "bottom"],
+  ACR_BSM: ["Bosques de Shunté y Mishollo", "San Martín", "right"],
+  ACR_CE: ["Cordillera Escalera", "San Martín", "right"],
+  ACR_CHQ: ["Choquequirao", "Cusco", "left"],
+  ACR_CHU: ["Chuyapi Urusayhua", "Cusco", "top"],
+  ACR_QK: ["Q'eros Kosñipata", "Cusco", "right"],
+};
+const POS = {right: [10, 0], left: [-10, 0], top: [0, -8], bottom: [0, 8]};
 const el = document.getElementById("map");
-const COL = {"Agricultura": "#C41E3A", "Natural": "#7EB6FF", "Falsa alerta": "#D5D8DE"};
-const CAUSAS = [[1,"Agricultura"],[2,"Ganadería"],[3,"Extracción forestal"],[4,"Extracción de fauna"],[5,"Hidrobiológicos"],[6,"Minería"],[7,"Hidrocarburos"],[8,"Turismo"],[9,"Energía"],[10,"Transporte"],[11,"Ocupación humana"],[12,"Restos arqueológicos"],[13,"Otros"],[14,"Natural"],[15,"Incendio antrópico"],[99,"Falsa alerta"]];
-let actual = null;
-document.getElementById("opinion-abrir").onclick = () => {
-  document.getElementById("opinion-caja").hidden = false;
-  document.getElementById("opinion-abrir").hidden = true;
-};
-document.getElementById("opinion").onsubmit = async (ev) => {
-  ev.preventDefault();
-  const estado = document.getElementById("opinion-estado");
-  if (!actual) return;
-  estado.textContent = "Enviando…";
-  try {
-    const r = await fetch("/api/monitoreo/opinion", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        codigo: actual.codigo,
-        causaId: Number(document.getElementById("opinion-causa").value),
-        causaModelo: actual.causa,
-        nota: document.getElementById("opinion-nota").value.trim(),
-        empresa: document.getElementById("opinion-empresa").value,
-      }),
-    });
-    const data = await r.json().catch(() => ({}));
-    estado.textContent = r.ok
-      ? "Quedó registrada. No cambia la causa que asignó el modelo. La revisamos antes de ajustar la red."
-      : (data.detail || data.error || "No se pudo enviar. Inténtalo otra vez.");
-  } catch (e) {
-    estado.textContent = "No se pudo enviar. Inténtalo otra vez.";
-  }
-};
-function fecha(iso) {
-  const [y, m, d] = String(iso || "").split("-");
-  return d && m && y ? `${d}/${m}/${y}` : iso || "";
-}
-function ficha(p) {
-  const color = COL[p.causa] || "#C41E3A";
-  document.getElementById("ficha-meta").textContent =
-    `${p.codigo} · ${p.nombre} · ${Number(p.ha).toLocaleString("es-PE", {maximumFractionDigits: 2})} ha · imagen del ${fecha(p.fecha)}`;
-  document.getElementById("ficha-dot").style.background = color;
-  document.getElementById("ficha-nombre").textContent = p.causa || "Sin sugerencia";
-  const pct = p.probabilidad == null ? "—" : `${Math.round(p.probabilidad * 100)} %`;
-  document.getElementById("ficha-pct").textContent = pct;
-  document.getElementById("ficha-nivel").textContent = p.confiabilidad ? `modelo · ${p.confiabilidad}` : "modelo";
-  document.getElementById("ficha-nota").textContent = "Causa asignada por el modelo a partir de la imagen.";
-  actual = p;
-  document.getElementById("opinion-caja").hidden = true;
-  document.getElementById("opinion-abrir").hidden = false;
-  document.getElementById("opinion-estado").textContent = "";
-  document.getElementById("opinion-nota").value = "";
-  const sel = document.getElementById("opinion-causa");
-  sel.innerHTML = CAUSAS.filter((c) => c[1] !== p.causa)
-    .map((c) => `<option value="${c[0]}">${c[1]}</option>`).join("");
-}
 if (!window.L) {
-  el.innerHTML = '<p style="color:#D6E4FA;padding:24px">El mapa no pudo cargarse.</p>';
+  el.innerHTML = '<p style="color:#44546A;padding:24px">El mapa no pudo cargarse.</p>';
 } else {
-  const map = L.map(el, {scrollWheelZoom: false, zoomSnap: .25, zoomControl: false});
+  const map = L.map(el, {scrollWheelZoom: false, zoomSnap: .5, zoomControl: false});
   L.control.zoom({position: "topright"}).addTo(map);
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 17, attribution: "Imágenes &copy; Esri"}).addTo(map);
-  const acrs = L.geoJSON(null, {
-    style: {color: "#fff", weight: 2, opacity: .95, fillColor: "#003DA5", fillOpacity: .14},
-    onEachFeature: (f, layer) => {
-      const nombre = f.properties.nombre || f.properties.codigo;
-      layer.bindTooltip(nombre, {permanent: true, direction: "center", className: "lbl"});
-    },
-  }).addTo(map);
-  let anillo = null;
-  const marcas = L.layerGroup().addTo(map);
-  function marcar(f) {
-    const [lon, lat] = f.geometry.coordinates;
-    const p = f.properties;
-    const color = COL[p.causa] || "#C41E3A";
-    const punto = L.circleMarker([lat, lon], {radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: .95});
-    punto.on("click", () => elegir(f));
-    punto.bindTooltip(`${p.codigo} · ${p.causa || "sin sugerencia"}`, {direction: "top"});
-    marcas.addLayer(punto);
-  }
-  function elegir(f) {
-    ficha(f.properties);
-    if (anillo) map.removeLayer(anillo);
-    const [lon, lat] = f.geometry.coordinates;
-    anillo = L.circleMarker([lat, lon], {radius: 14, color: "#C41E3A", weight: 2.5, fill: false, interactive: false}).addTo(map);
-  }
-  Promise.all([
-    fetch("/assets/data/monitoreo_acrs.geojson").then((r) => r.json()),
-    fetch("/assets/data/monitoreo_alertas.geojson").then((r) => r.json()),
-  ]).then(([lim, alertas]) => {
-    acrs.addData(lim);
-    map.fitBounds(acrs.getBounds(), {paddingTopLeft: [24, 70], paddingBottomRight: [24, 150]});
-    const feats = alertas.features || [];
-    feats.forEach(marcar);
-    const sel = feats.find((f) => f.properties.codigo === "LOR-2026-0811") || feats[0];
-    if (sel) elegir(sel);
+  fetch("/assets/data/acr_oficial.geojson").then((r) => {
+    if (!r.ok) throw new Error("limites");
+    return r.json();
+  }).then((lim) => {
+    const capa = L.geoJSON(lim, {
+      style: {color: "#BFF0D2", weight: 2, fillColor: "#BFF0D2", fillOpacity: .18},
+      onEachFeature: (f, layer) => {
+        const codigo = f.properties.codigo;
+        const par = NOMBRES[codigo] || [codigo, "", "center"];
+        layer.bindPopup(`<div class="pop"><b>ACR ${par[0]}</b>${par[1]}</div>`);
+        const b = layer.getBounds();
+        const c = b.getCenter();
+        const dir = par[2];
+        const at = dir === "right" ? [c.lat, b.getEast()] : dir === "left" ? [c.lat, b.getWest()] : dir === "top" ? [b.getNorth(), c.lng] : dir === "bottom" ? [b.getSouth(), c.lng] : c;
+        L.tooltip({permanent: true, direction: dir, className: "lbl", offset: POS[dir] || [0, 0]}).setLatLng(at).setContent(par[0]).addTo(map);
+      },
+    }).addTo(map);
+    const n = (lim.features || []).length;
+    document.getElementById("map-cuenta").textContent = `${n} Áreas de Conservación Regional`;
+    if (capa.getBounds().isValid()) map.fitBounds(capa.getBounds(), {padding: [18, 18]});
   }).catch(() => {
-    document.getElementById("ficha-meta").textContent = "No se pudieron cargar los límites ni las alertas.";
+    el.insertAdjacentHTML("beforeend", '<p style="position:absolute;z-index:500;color:#fff;padding:16px">No se pudieron cargar los límites oficiales.</p>');
   });
 }
 }
