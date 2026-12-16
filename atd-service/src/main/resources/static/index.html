@@ -266,6 +266,25 @@
             <small>Lectura automática del recorte Sentinel. No reemplaza la clasificación del especialista.</small>
           </div>
         </aside>
+        <div class="tarjeta" id="ev-sugerir" hidden>
+          <h3>¿Crees que es otra causal?</h3>
+          <p class="ayuda" id="ev-sug-ayuda"></p>
+          <form id="ev-sug-form">
+            <label class="etq" for="ev-sug-causa">Otra causal</label>
+            <select id="ev-sug-causa" class="mb-sel" required>
+              <option value="">Elige una causal</option>
+            </select>
+            <label class="etq" for="ev-sug-nota">Nota (opcional)</label>
+            <textarea id="ev-sug-nota" maxlength="280" rows="2" placeholder="Qué viste en la imagen o en campo"></textarea>
+            <input id="ev-sug-empresa" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0">
+            <p class="ayuda" id="ev-sug-err" hidden></p>
+            <p class="ayuda" id="ev-sug-ok" hidden>Quedó registrada. La causal de la alerta no cambia.</p>
+            <div class="fila-btn">
+              <button class="btn-sec" type="submit">Enviar sugerencia</button>
+              <button class="btn-sec" type="button" id="ev-compartir">Copiar enlace</button>
+            </div>
+          </form>
+        </div>
         <aside class="propuesta-red propuesta-ia" id="ev-ia" hidden>
           <i class="fas fa-brain"></i>
           <div>
@@ -517,6 +536,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
-<script src="/visor.js?v=20261210par"></script>
+<script src="/visor.js?v=20261216sug"></script>
 </body>
 </html>

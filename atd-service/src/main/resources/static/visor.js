@@ -1986,6 +1986,74 @@
     }
   }
 
+  function prepararSugerencia(codigo) {
+    const box = $('ev-sugerir');
+    if (!box) return;
+    const p = propuestasRed && propuestasRed[codigo];
+    const causas = st.catalogos && st.catalogos.causas;
+    const err = $('ev-sug-err');
+    const ok = $('ev-sug-ok');
+    if (err) err.hidden = true;
+    if (ok) ok.hidden = true;
+    if ($('ev-sug-nota')) $('ev-sug-nota').value = '';
+    if (!p || !causas) { box.hidden = true; return; }
+    box.hidden = false;
+    box.dataset.codigo = codigo;
+    box.dataset.modelo = p.causa;
+    const pct = Math.round(Number(p.probabilidad) * 100);
+    $('ev-sug-ayuda').textContent = `La red sugiere ${p.causa} (${p.confiabilidad}, ${pct} % en esta alerta). Si crees que es otra, la sugerencia queda registrada y no cambia la alerta.`;
+    $('ev-sug-causa').innerHTML = '<option value="">Elige una causal</option>' + causas
+      .filter((c) => c.id !== p.causa_id)
+      .map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
+  }
+
+  const formSug = $('ev-sug-form');
+  if (formSug) formSug.onsubmit = async (e) => {
+    e.preventDefault();
+    const box = $('ev-sugerir');
+    const err = $('ev-sug-err');
+    const ok = $('ev-sug-ok');
+    err.hidden = true;
+    ok.hidden = true;
+    const causaId = Number($('ev-sug-causa').value);
+    if (!causaId || !box.dataset.codigo) return;
+    try {
+      const r = await fetch('/api/atd/opiniones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          codigo: box.dataset.codigo,
+          causaId,
+          causaModelo: box.dataset.modelo,
+          nota: $('ev-sug-nota').value.trim(),
+          empresa: $('ev-sug-empresa').value,
+        }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        err.textContent = data.error || 'No se pudo enviar.';
+        err.hidden = false;
+        return;
+      }
+      ok.hidden = false;
+    } catch {
+      err.textContent = 'No se pudo enviar.';
+      err.hidden = false;
+    }
+  };
+  const btnCompartir = $('ev-compartir');
+  if (btnCompartir) btnCompartir.onclick = async () => {
+    const codigo = $('ev-sugerir')?.dataset.codigo;
+    if (!codigo) return;
+    const url = `${location.origin}${location.pathname}?alerta=${encodeURIComponent(codigo)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      btnCompartir.textContent = 'Enlace copiado';
+    } catch {
+      btnCompartir.textContent = url;
+    }
+  };
+
   function lecturaRed(codigo) {
     const p = propuestasRed && propuestasRed[codigo];
     if (!p) return null;
@@ -2035,6 +2103,7 @@
     ponerUtmFoto(d.lat, d.lon, 'Centro de la alerta, en UTM. Si la foto trae ubicación, se reemplaza.');
     await propuestasRedCargar();
     pintarPropuesta('ev-red', codigo);
+    prepararSugerencia(codigo);
     await iaEstado();
     pintarIa('ev-ia', codigo);
     cargarFotos(codigo);
