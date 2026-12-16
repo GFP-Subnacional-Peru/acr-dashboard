@@ -37,7 +37,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 </style>
 <div class="top"><div class="w">
   <b>Alertas de Deforestación en ACR</b>
-  <nav aria-label="Secciones"><a href="#">Inicio</a><a href="#modelo">El modelo</a><a href="#vigilancia">Vigilancia y control</a><a href="https://acr-atd.onrender.com/">Visor</a><a href="#mejorar">Ayúdanos a mejorar</a></nav>
+  <nav aria-label="Secciones"><a href="#">Inicio</a><a href="#modelo">El modelo</a><a href="#vigilancia">Vigilancia y control</a><a href="/index.html">Visor</a><a href="#mejorar">Ayúdanos a mejorar</a></nav>
 </div></div>
 
 <!-- Portada -->
@@ -98,7 +98,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
       <div class="tagz"><span class="ai">Inteligencia artificial</span><span>Loreto</span><span>San Martín</span><span>Cusco</span></div>
       <h1>Conocer la causal de la deforestación <span>cambia la forma de proteger el bosque.</span></h1>
       <p>El Programa GFP Subnacional implementó un modelo de machine learning que sugiere la causal más probable de cada alerta de pérdida de bosque en las 9 ACR, para orientar dónde y cómo actuar.</p>
-      <a class="btn" href="https://acr-atd.onrender.com/">Explora el sistema</a>
+      <a class="btn" href="/index.html">Explora el sistema</a>
       <p class="acrl"><b>Loreto:</b> Alto Nanay Pintuyacu Chambira · Ampiyacu Apayacu · Maijuna Kichwa · Comunal Tamshiyacu Tahuayo<br><b>San Martín:</b> Cordillera Escalera · Bosques de Shunté y Mishollo<br><b>Cusco:</b> Choquequirao · Chuyapi Urusayhua · Q'eros Kosñipata</p>
     </div>
     <figure class="scn" id="scn" aria-label="Ejemplo: el modelo analiza una imagen satelital y sugiere la causal de cada zona de pérdida de bosque">
@@ -257,7 +257,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
         <p>Con la causal confirmada, coordinar con las autoridades competentes el control y actuar a tiempo.</p>
       </div>
     </div>
-    <a class="btn" href="https://acr-atd.onrender.com/" style="margin-top:40px">Explora el sistema</a>
+    <a class="btn" href="/index.html" style="margin-top:40px">Explora el sistema</a>
   </div>
 </section>
 
@@ -339,7 +339,7 @@ sf.addEventListener('submit',async e=>{
  const nombre=document.getElementById('sc').value;
  serr.style.display='none';
  try{
-  const r=await fetch('/api/monitoreo/opinion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:'ejemplo',causaId:IDS[nombre],causaModelo:'Agricultura',nota:document.getElementById('sn').value.trim(),empresa:document.getElementById('sug-empresa').value})});
+  const r=await fetch('/api/atd/opiniones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:'ejemplo',causaId:IDS[nombre],causaModelo:'Agricultura',nota:document.getElementById('sn').value.trim(),empresa:document.getElementById('sug-empresa').value})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok){serr.textContent=data.detail||data.error||'No se pudo enviar. Inténtalo otra vez.';serr.style.display='block';return}
   sok.style.display='block';setTimeout(()=>dlg.classList.remove('on'),2200);

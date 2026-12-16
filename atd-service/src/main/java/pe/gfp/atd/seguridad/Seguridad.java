@@ -55,14 +55,13 @@ public class Seguridad {
             tokens.setCookieCustomizer(c -> c.sameSite("None").secure(true));
         }
         SavedRequestAwareAuthenticationSuccessHandler destino = new SavedRequestAwareAuthenticationSuccessHandler();
-        destino.setDefaultTargetUrl("/");
+        destino.setDefaultTargetUrl("/index.html");
 
         http
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/login.html", "/login.css", "/img/**", "/docs/**", "/error", "/api/atd/salud").permitAll()
-                // La bienvenida abre el visor sin contraseña. Clasificar, el polígono, las fotos y el equipo quedan usables.
-                .requestMatchers("/index.html", "/constatacion.html").permitAll()
-                .requestMatchers("/").authenticated()
+                // La raíz es la portada pública. El visor sigue en /index.html, sin contraseña.
+                .requestMatchers("/", "/index.html", "/portada.html", "/constatacion.html").permitAll()
                 // La capa del mapa lee las alertas propias. Lanzar el motor y sugerir causa siguen con sesión.
                 .requestMatchers(HttpMethod.GET, "/api/atd/ia/candidatas").permitAll()
                 // Opinión pública sobre la causa del modelo. No clasifica la alerta.
@@ -112,7 +111,7 @@ public class Seguridad {
                     }
                     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
                     boolean dentro = auth != null && !(auth instanceof AnonymousAuthenticationToken);
-                    res.sendRedirect("/login".equals(req.getRequestURI()) && !dentro ? "/login.html?expirada" : "/");
+                    res.sendRedirect("/login".equals(req.getRequestURI()) && !dentro ? "/login.html?expirada" : "/index.html");
                 }))
             .addFilterBefore(new FiltroBloqueo(intentos), UsernamePasswordAuthenticationFilter.class);
         return http.build();

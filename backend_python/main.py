@@ -955,7 +955,8 @@ if _FRONTEND_DIR.exists():
 
     @app.get("/monitoreo")
     def portal_monitoreo():
-        return _html("monitoreo.html")
+        # La portada del sistema de alertas vive en su propio servicio, no en este dashboard.
+        return RedirectResponse("https://acr-atd.onrender.com/", status_code=302)
 
     @app.get("/alertas-tempranas", include_in_schema=False)
     def portal_alertas_tempranas():
