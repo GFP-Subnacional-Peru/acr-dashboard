@@ -349,6 +349,31 @@
     const r = lecturaDe(p.codigo);
     return r ? colorCausa(r.causa) : '#00592F';
   }
+  function decisionGestor(causa, dias) {
+    const ir = 'El gestor decide si el equipo del ACR va a esa zona en el siguiente patrullaje.';
+    const porCausa = {
+      Agricultura: ['Decisión: ¿se verifica una chacra?', `${ir} Si va, el equipo busca cultivo nuevo, quema reciente o un lindero recién abierto.`],
+      Ganadería: ['Decisión: ¿se verifica pasto o ganado?', `${ir} Si va, el equipo busca pasto, cerco o presencia de ganado.`],
+      'Extracción forestal': ['Decisión: ¿se verifica extracción de madera?', `${ir} Si va, el equipo busca claros dispersos, trocha o madera cortada.`],
+      'Vía de acceso': ['Decisión: ¿se verifica un camino nuevo?', `${ir} Si va, el equipo busca trocha o camino recién abierto.`],
+      Transporte: ['Decisión: ¿se verifica un camino nuevo?', `${ir} Si va, el equipo busca trocha o camino recién abierto.`],
+      Minería: ['Decisión: ¿se verifica actividad minera?', `${ir} Si va, el equipo busca poza, socavón o maquinaria.`],
+      Hidrocarburos: ['Decisión: ¿se verifica una instalación?', `${ir} Si va, el equipo busca plataforma, ducto o campamento.`],
+      'Incendio antrópico': ['Decisión: ¿se verifica una quema?', `${ir} Si va, el equipo busca cicatriz de quema o cultivo recién abierto con fuego.`],
+      'Ocupación humana': ['Decisión: ¿se verifica una ocupación?', `${ir} Si va, el equipo busca vivienda o desbosque de asentamiento.`],
+      Natural: ['Decisión: no tratarla como chacra', 'El gestor puede no usar el patrullaje de chacra en esta alerta. Si se revisa, se busca cauce, derrumbe o árboles caídos.'],
+      'Falsa alerta': ['Decisión: no movilizar por esta alerta', 'La red no ve pérdida de bosque en el recorte. El gestor puede dejar el equipo en las alertas que sí sugieren una actividad.'],
+    };
+    const par = causa && porCausa[causa];
+    const titulo = par ? par[0] : (causa ? `Decisión: ¿se verifica ${causa.toLowerCase()}?` : 'Todavía no hay causal para decidir');
+    let que = par ? par[1] : (causa
+      ? `${ir} Si va, el equipo busca señales de esa actividad y las deja en el reporte.`
+      : 'Sin lectura de la red no hay causal para mandar al equipo. Primero se miran el antes y el después.');
+    if (dias != null && dias > 45) que += ` La imagen tiene ${dias} días. El gestor puede ir con esta escena o esperar la siguiente.`;
+    else if (dias != null) que += ` La imagen es de hace ${dias} días.`;
+    return { titulo, que };
+  }
+
   function diasDesde(iso) {
     if (!iso) return null;
     const t = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
@@ -2125,16 +2150,20 @@
     $('ev-codigo').textContent = d.codigo_reporte || d.codigo;
     $('ev-sub').textContent = `${d.codigo_reporte ? d.codigo + ' · ' : ''}${d.acr_nombre} · ${d.region}`;
     if ($('ev-chip')) $('ev-chip').hidden = true;
+    await propuestasRedCargar();
     const red = lecturaDe(codigo);
+    const dias = diasDesde(d.fecha_imagen);
     if ($('ev-modelo-txt')) {
       $('ev-modelo-txt').textContent = red
         ? `${red.causa} · ${red.confiabilidad} · ${Math.round(Number(red.probabilidad) * 100)} %`
         : 'Sin lectura de la red para esta alerta';
-      const dias = diasDesde(d.fecha_imagen);
       $('ev-modelo-nota').textContent = red
         ? `Lectura de esta alerta, sobre la imagen del ${fecha(d.fecha_imagen)}${dias == null ? '' : ` (${dias} días desde esa escena)`}. No decide la alerta.`
         : 'Esta alerta no tiene recorte evaluado. La red no inventa una causa.';
     }
+    const decision = decisionGestor(red && red.causa, dias);
+    if ($('ev-decide-titulo')) $('ev-decide-titulo').textContent = decision.titulo;
+    if ($('ev-decide-que')) $('ev-decide-que').textContent = decision.que;
     comparador($('ev-comparador'), escenas, det.geometry, codigo, d.fecha_imagen);
     const hayRecorte = escenas.some((e) => e.recorte);
     $('ev-escena').hidden = !hayRecorte;
@@ -2145,7 +2174,6 @@
     verEscena(escenas.some((e) => e.momento === 'despues' && e.recorte) ? 'despues' : '');
     $('ev-ficha').innerHTML = ficha(d, escenas);
     ponerUtmFoto(d.lat, d.lon, 'Centro de la alerta, en UTM. Si la foto trae ubicación, se reemplaza.');
-    await propuestasRedCargar();
     pintarPropuesta('ev-red', codigo);
     prepararSugerencia(codigo);
     await iaEstado();
