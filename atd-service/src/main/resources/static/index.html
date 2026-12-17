@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="/visor.css?v=20261216verde">
+<link rel="stylesheet" href="/visor.css?v=20261216disc">
 <script>
   try { if (localStorage.getItem('atd-tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}
 </script>
@@ -170,15 +170,15 @@
       <!-- Paso 2 -->
       <div class="paso" data-paso="2" hidden>
         <h2 id="res-titulo">Resumen</h2>
-        <p class="ayuda">Lectura mensual del monitoreo. Las hectáreas solo consideran alertas ya validadas.</p>
+        <p class="ayuda">Cada alerta trae el polígono de GeoBosques. Cuando la red tiene lectura de esa alerta, sugiere una causal. Esa lectura no cierra la alerta.</p>
         <div class="kpis">
-          <div class="kpi"><span>Alertas recibidas</span><strong id="k-total">–</strong><em id="k-total-var"></em></div>
-          <div class="kpi"><span>Alertas validadas</span><strong id="k-valid">–</strong><em id="k-valid-sub"></em></div>
-          <div class="kpi rojo"><span>Pérdida antrópica</span><strong id="k-antr">–</strong><em id="k-antr-var"></em></div>
-          <div class="kpi azul"><span>Pérdida natural</span><strong id="k-nat">–</strong><em id="k-nat-sub"></em></div>
+          <div class="kpi"><span>Alertas del periodo</span><strong id="k-total">–</strong><em id="k-total-var"></em></div>
+          <div class="kpi"><span>Con lectura de la red</span><strong id="k-valid">–</strong><em id="k-valid-sub"></em></div>
+          <div class="kpi"><span>Imagen más reciente</span><strong id="k-antr">–</strong><em id="k-antr-var"></em></div>
+          <div class="kpi"><span>Causal que más sugiere</span><strong id="k-nat">–</strong><em id="k-nat-sub"></em></div>
         </div>
         <div class="tarjeta">
-          <h3>Resultado de las alertas del mes</h3>
+          <h3>Qué sugiere la red en este periodo</h3>
           <div class="barra-apilada" id="barra-res"></div>
           <div class="leyenda-mini" id="leyenda-res"></div>
         </div>
@@ -201,7 +201,7 @@
             <button class="btn-pri" type="submit">Agregar</button>
           </form>
         </div>
-        <div class="tarjeta" id="tarjeta-labor">
+        <div class="tarjeta" id="tarjeta-labor" hidden>
           <h3>Labor de monitoreo</h3>
           <p class="ayuda">Seguimiento del especialista en el mes de cierre del periodo: cuántas clasificó y cuántas ya están constatadas en campo.</p>
           <div id="labor"></div>
@@ -216,7 +216,7 @@
       <!-- Paso 3 -->
       <div class="paso" data-paso="3" hidden>
         <h2>Alertas del periodo</h2>
-        <p class="ayuda">"Validada" significa que la alerta ya fue revisada técnicamente. Las pendientes aún no muestran clasificación.</p>
+        <p class="ayuda">Elige una alerta para ver el antes, el después y la causal que sugiere la red.</p>
         <div class="filtros-res" id="filtros-res"></div>
         <div class="lista" id="lista"></div>
       </div>
@@ -225,10 +225,18 @@
       <div class="paso" data-paso="4" hidden>
         <div class="cab-alerta">
           <div><h2 id="ev-codigo">–</h2><p class="ayuda" id="ev-sub"></p></div>
-          <span class="chip" id="ev-chip"></span>
+          <span class="chip" id="ev-chip" hidden></span>
         </div>
-        <h3><i class="fas fa-eye"></i> Fotointerpretación</h3>
-        <p class="ayuda">Lectura de las imágenes. No exige registro de campo. El reporte de fotointerpretación se arma con el par Sentinel y la clasificación.</p>
+        <aside class="propuesta-red modelo-foco" id="ev-modelo">
+          <i class="fas fa-brain"></i>
+          <div>
+            <span>Causal que sugiere la red</span>
+            <b id="ev-modelo-txt">Sin lectura de la red para esta alerta</b>
+            <small id="ev-modelo-nota">La red mira el recorte posterior. No decide la alerta.</small>
+          </div>
+        </aside>
+        <h3><i class="fas fa-eye"></i> Antes y después</h3>
+        <p class="ayuda">La misma zona, en la escena anterior a la alerta y en la de la detección.</p>
         <div id="ev-comparador"></div>
         <div class="escena-mapa" id="ev-escena" hidden>
           <span><i class="fas fa-satellite"></i> Imagen en el mapa</span>
@@ -256,6 +264,15 @@
             <button class="btn-sec" id="ed-restaurar" type="button" hidden><i class="fas fa-clock-rotate-left"></i> Original</button>
             <button class="btn-pri" id="ed-guardar" type="button"><i class="fas fa-check"></i> Guardar</button>
           </div>
+        </div>
+        <div class="tarjeta" id="ev-sigue">
+          <h3>Qué se puede hacer con esta alerta</h3>
+          <ol class="sigue">
+            <li>Comparar el antes y el después de la misma zona.</li>
+            <li>Leer la causal que sugiere la red. Si no cuadra con la imagen, dejar otra sugerencia. La alerta no cambia.</li>
+            <li>Con esa lectura se orienta la verificación en campo: a qué zona ir y qué buscar.</li>
+            <li>El reporte reúne el par de imágenes y la lectura, para quien decide el siguiente paso en el ACR.</li>
+          </ol>
         </div>
         <div class="ficha" id="ev-ficha"></div>
         <aside class="propuesta-red" id="ev-red" hidden>
@@ -468,12 +485,9 @@
 <div class="leyenda" id="leyenda">
   <p class="ley-grupo">Alertas</p>
   <div><i class="borde" style="border-color:#e53935"></i><span>Perturbación</span></div>
-  <div><i style="background:#1e88e5"></i><span>Pérdida natural</span></div>
-  <div><i style="background:#9e9e9e"></i><span>Falsa alerta</span></div>
-  <div><i style="background:#fb8c00"></i><span>Pendiente</span></div>
-  <div><i class="punto" style="background:#fb8c00"></i><span>Centro de la alerta</span></div>
+  <div><i class="punto" style="background:#00592F"></i><span>Centro de la alerta</span></div>
   <div><i class="borde punteado" style="border-color:#e8b931"></i><span>Contorno automático</span></div>
-  <div class="ley-gfp"><i class="borde punteado" style="border-color:#0d47a1"></i><span>Alertas GFP Subnacional</span></div>
+  <div class="ley-gfp"><i class="borde punteado" style="border-color:#00592F"></i><span>Alertas GFP Subnacional</span></div>
   <p class="ley-grupo">Territorio</p>
   <div><i class="borde" style="border-color:#2ecc40"></i><span>ACR</span></div>
   <div><i class="borde" style="border-color:#b0b6ba"></i><span>Zona de influencia</span></div>
@@ -536,6 +550,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
-<script src="/visor.js?v=20261216sug"></script>
+<script src="/visor.js?v=20261216disc"></script>
 </body>
 </html>

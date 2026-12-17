@@ -330,6 +330,32 @@
   });
   const marcas = new Map();
 
+  function lecturaDe(codigo) {
+    return propuestasRed && propuestasRed[codigo];
+  }
+  function textoRed(codigo) {
+    const p = lecturaDe(codigo);
+    if (!p) return 'Sin lectura de la red';
+    return `La red sugiere ${p.causa} · ${Math.round(Number(p.probabilidad) * 100)} %`;
+  }
+  function colorCausa(nombre) {
+    const pal = {
+      Agricultura: '#C2410C', Ganadería: '#C2255C', 'Extracción forestal': '#1C7ED6',
+      Natural: '#0B9DB0', 'Falsa alerta': '#9e9e9e',
+    };
+    return pal[nombre] || '#00592F';
+  }
+  function colorPunto(p) {
+    const r = lecturaDe(p.codigo);
+    return r ? colorCausa(r.causa) : '#00592F';
+  }
+  function diasDesde(iso) {
+    if (!iso) return null;
+    const t = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+    if (Number.isNaN(t.getTime())) return null;
+    return Math.max(0, Math.round((Date.now() - t.getTime()) / 86400000));
+  }
+
   function estiloAlerta(p, sel) {
     return {
       color: sel ? '#ffffff' : '#e53935',
@@ -365,10 +391,11 @@
       const p = f.properties;
       const poli = L.geoJSON(f, { style: () => estiloAlerta(p, false) });
       const punto = L.circleMarker([p.lat, p.lon], {
-        radius: radioPunto(), color: '#fff', weight: 1.5, fillColor: COLOR[clase(p)], fillOpacity: .95,
+        radius: radioPunto(), color: '#fff', weight: 1.5, fillColor: colorPunto(p), fillOpacity: .95,
       });
-      poli.bindTooltip(`${p.codigo} · ${ha(p.superficie_ha)} · un solo polígono`);
-      punto.bindTooltip(`${p.codigo} · centro de esta misma alerta`);
+      const lectura = textoRed(p.codigo);
+      poli.bindTooltip(`${p.codigo} · ${ha(p.superficie_ha)} · ${lectura}`);
+      punto.bindTooltip(`${p.codigo} · ${lectura}`);
       [poli, punto].forEach((l) => l.on('click', (ev) => abrirDesdeMapa(p.codigo, ev)));
       capaAlertas.addLayer(poli);
       capaPuntos.addLayer(punto);
@@ -1173,6 +1200,7 @@
         toast('No hay alertas de GeoBosques en ese periodo');
         return;
       }
+      await propuestasRedCargar();
       st.ambito = $('f-ambito').value;
       st.acr = acrs.length === 1 ? acrs[0] : acrs[0];
       st.anio = meses[meses.length - 1].anio;
@@ -1212,41 +1240,34 @@
   }
 
   function pintarAgregado(features, meses) {
-    const cuenta = { antropica: 0, natural: 0, falsa: 0, pendiente: 0 };
-    let antr = 0;
-    let nat = 0;
-    const causas = {};
-    features.forEach((f) => {
-      const p = f.properties;
-      const c = clase(p);
-      cuenta[c] += 1;
-      const s = +p.superficie_ha || 0;
-      if (c === 'antropica') {
-        antr += s;
-        if (p.causa) causas[p.causa] = (causas[p.causa] || 0) + s;
-      } else if (c === 'natural') nat += s;
-    });
-    const validadas = cuenta.antropica + cuenta.natural + cuenta.falsa;
+    const lecturas = features.map((f) => lecturaDe(f.properties.codigo)).filter(Boolean);
+    const porCausaRed = {};
+    lecturas.forEach((p) => { porCausaRed[p.causa] = (porCausaRed[p.causa] || 0) + 1; });
+    const top = Object.entries(porCausaRed).sort((x, y) => y[1] - x[1])[0];
+    const fechas = features.map((f) => f.properties.fecha_imagen).filter(Boolean).sort();
+    const ultima = fechas[fechas.length - 1];
+    const dias = diasDesde(ultima);
     $('res-titulo').textContent = `${tituloTerritorio()} · ${tituloPeriodo(meses)}`;
     $('k-total').textContent = num(features.length, 0);
     $('k-total-var').textContent = `${meses.length} mes${meses.length === 1 ? '' : 'es'} del periodo`;
     $('k-total-var').className = '';
-    $('k-valid').textContent = num(validadas, 0);
-    $('k-valid-sub').textContent = cuenta.pendiente ? `${cuenta.pendiente} pendientes de validar` : 'Todas validadas';
-    $('k-antr').textContent = ha(antr);
-    $('k-antr-var').textContent = '';
+    $('k-valid').textContent = num(lecturas.length, 0);
+    $('k-valid-sub').textContent = lecturas.length ? `de ${features.length} alertas en pantalla` : 'Sin lectura de la red en este periodo';
+    $('k-antr').textContent = ultima ? fecha(ultima) : '–';
+    $('k-antr-var').textContent = dias == null ? 'Sin fecha de imagen' : `${dias} días desde esa escena`;
     $('k-antr-var').className = '';
-    $('k-nat').textContent = ha(nat);
-    $('k-nat-sub').textContent = `${cuenta.falsa} falsas alertas descartadas`;
+    $('k-nat').textContent = top ? top[0] : '–';
+    $('k-nat-sub').textContent = top ? `en ${top[1]} alertas de este periodo` : 'La red no sugiere una causal aquí';
     const tot = features.length || 1;
-    $('barra-res').innerHTML = Object.keys(cuenta).map((k) => `<i style="width:${(cuenta[k] / tot) * 100}%;background:${COLOR[k]}" title="${TEXTO[k]}: ${cuenta[k]}"></i>`).join('');
-    $('leyenda-res').innerHTML = Object.keys(cuenta).map((k) => `<span style="--c:${COLOR[k]}">${TEXTO[k]} <b>${cuenta[k]}</b></span>`).join('');
+    const claves = Object.keys(porCausaRed);
+    $('barra-res').innerHTML = claves.length
+      ? claves.map((k) => `<i style="width:${(porCausaRed[k] / tot) * 100}%;background:${colorCausa(k)}" title="${esc(k)}: ${porCausaRed[k]}"></i>`).join('')
+      : '';
+    $('leyenda-res').innerHTML = claves.length
+      ? claves.map((k) => `<span>${esc(k)} <b>${porCausaRed[k]}</b></span>`).join('') + (features.length - lecturas.length ? `<span>Sin lectura <b>${features.length - lecturas.length}</b></span>` : '')
+      : '<span>En este periodo la red no tiene lectura de estas alertas.</span>';
     pintarGraficoMeses();
-    const filas = Object.entries(causas).sort((a, b) => b[1] - a[1]);
-    const maxC = Math.max(0.0001, ...filas.map(([, v]) => v));
-    $('tarjeta-causas').hidden = !filas.length;
-    $('causas').innerHTML = filas.map(([causa, valor]) => `<div class="causa-fila"><span>${esc(causa)}</span>
-      <div class="bar"><i style="width:${(valor / maxC) * 100}%"></i></div><b>${num(valor)}</b></div>`).join('');
+    $('tarjeta-causas').hidden = true;
     pintarSeguimiento();
   }
 
@@ -1273,15 +1294,13 @@
       const sin = n - con;
       if (sel) { total += n; totalCon += con; }
       const alto = Math.max(2, Math.round((n / max) * 78));
-      return `<div data-m="${i + 1}" class="${sel ? 'sel' : ''}" title="${MESES[i]}: ${con} constatadas, ${sin} sin constatar">
+      return `<div data-m="${i + 1}" class="${sel ? 'sel' : ''}" title="${MESES[i]}: ${n} alertas">
       <b>${n || ''}</b>
       <span class="pila" style="height:${n ? alto : 2}px">
-        <i class="con" style="height:${n ? (con / n) * 100 : 0}%"></i>
-        <i class="sin" style="height:${n ? (sin / n) * 100 : 100}%"></i>
+        <i class="con" style="height:${n ? 100 : 0}%"></i>
       </span>${MESES[i].slice(0, 1)}</div>`;
     }).join('');
-    $('graf-leyenda').innerHTML = `<span><i style="background:#2e7d32"></i>Constatadas <b>${totalCon}</b></span>
-      <span><i style="background:#c5e1a5"></i>Sin constatar <b>${Math.max(0, total - totalCon)}</b></span>`;
+    $('graf-leyenda').innerHTML = `<span><i style="background:#00592F"></i>Alertas del periodo seleccionado <b>${total}</b></span>`;
     $('graf-meses').querySelectorAll('div').forEach((d) => (d.onclick = async () => {
       const m = +d.dataset.m;
       const idx = st.eje.findIndex((p) => p.anio === st.anio && p.mes === m);
@@ -1394,7 +1413,7 @@
 
   async function cargarResumen() {
     const q = `acr=${st.acr}&ambito=${st.ambito}&anio=${st.anio}&mes=${st.mes}`;
-    const [r, geo] = await Promise.all([api(`/resumen?${q}`, true), api(`/alertas?${q}`, true)]);
+    const [r, geo] = await Promise.all([api(`/resumen?${q}`, true), api(`/alertas?${q}`, true), propuestasRedCargar()]);
     st.resumen = r; st.geo = geo; st.filtro = 'todas';
     dibujarAlertas(geo.features);
 
@@ -1404,26 +1423,33 @@
     $('k-total').textContent = num(a.alertasRecibidas, 0);
     const v1 = variacion(a.alertasRecibidas, b.alertasRecibidas, (x) => num(x, 0));
     $('k-total-var').textContent = v1.txt; $('k-total-var').className = v1.cls;
-    $('k-valid').textContent = num(a.alertasValidadas, 0);
-    $('k-valid-sub').textContent = a.alertasPendientes ? `${a.alertasPendientes} pendientes de validar` : 'Todas validadas';
-    $('k-antr').textContent = ha(a.perdidaAntropicaHa);
-    const v2 = variacion(+a.perdidaAntropicaHa, +b.perdidaAntropicaHa, ha);
-    $('k-antr-var').textContent = v2.txt; $('k-antr-var').className = v2.cls;
-    $('k-nat').textContent = ha(a.cambioNaturalHa);
-    $('k-nat-sub').textContent = `${a.falsasAlertas} falsas alertas descartadas`;
+    const lecturas = geo.features.map((f) => lecturaDe(f.properties.codigo)).filter(Boolean);
+    $('k-valid').textContent = num(lecturas.length, 0);
+    $('k-valid-sub').textContent = lecturas.length ? `de ${geo.features.length} alertas en pantalla` : 'Sin lectura de la red en este periodo';
+    const fechas = geo.features.map((f) => f.properties.fecha_imagen).filter(Boolean).sort();
+    const ultima = fechas[fechas.length - 1];
+    const dias = diasDesde(ultima);
+    $('k-antr').textContent = ultima ? fecha(ultima) : '–';
+    $('k-antr-var').textContent = dias == null ? 'Sin fecha de imagen' : `${dias} días desde esa escena`;
+    $('k-antr-var').className = '';
+    const porCausaRed = {};
+    lecturas.forEach((p) => { porCausaRed[p.causa] = (porCausaRed[p.causa] || 0) + 1; });
+    const top = Object.entries(porCausaRed).sort((x, y) => y[1] - x[1])[0];
+    $('k-nat').textContent = top ? top[0] : '–';
+    $('k-nat-sub').textContent = top ? `en ${top[1]} alertas de este periodo` : 'La red no sugiere una causal aquí';
 
-    const cuenta = { antropica: 0, natural: 0, falsa: 0, pendiente: 0 };
-    geo.features.forEach((f) => cuenta[clase(f.properties)]++);
     const tot = geo.features.length || 1;
-    $('barra-res').innerHTML = Object.keys(cuenta).map((k) => `<i style="width:${(cuenta[k] / tot) * 100}%;background:${COLOR[k]}" title="${TEXTO[k]}: ${cuenta[k]}"></i>`).join('');
-    $('leyenda-res').innerHTML = Object.keys(cuenta).map((k) => `<span style="--c:${COLOR[k]}">${TEXTO[k]} <b>${cuenta[k]}</b></span>`).join('');
+    const claves = Object.keys(porCausaRed);
+    $('barra-res').innerHTML = claves.length
+      ? claves.map((k) => `<i style="width:${(porCausaRed[k] / tot) * 100}%;background:${colorCausa(k)}" title="${esc(k)}: ${porCausaRed[k]}"></i>`).join('')
+      : '';
+    $('leyenda-res').innerHTML = claves.length
+      ? claves.map((k) => `<span>${esc(k)} <b>${porCausaRed[k]}</b></span>`).join('') + (geo.features.length - lecturas.length ? `<span>Sin lectura <b>${geo.features.length - lecturas.length}</b></span>` : '')
+      : '<span>En este periodo la red no tiene lectura de estas alertas.</span>';
 
     pintarGraficoMeses();
 
-    const maxC = Math.max(0.0001, ...r.porCausa.map((c) => +c.ha));
-    $('tarjeta-causas').hidden = !r.porCausa.length;
-    $('causas').innerHTML = r.porCausa.map((c) => `<div class="causa-fila"><span>${esc(c.causa)}</span>
-      <div class="bar"><i style="width:${(+c.ha / maxC) * 100}%"></i></div><b>${num(c.ha)}</b></div>`).join('');
+    $('tarjeta-causas').hidden = true;
     renderLista();
     pintarSeguimiento();
   }
@@ -1524,21 +1550,30 @@
   /* ---------- Paso 3: lista ---------- */
   function renderLista() {
     const feats = st.geo.features;
-    const cuenta = { todas: feats.length, antropica: 0, natural: 0, falsa: 0, pendiente: 0 };
-    feats.forEach((f) => cuenta[clase(f.properties)]++);
-    $('filtros-res').innerHTML = Object.keys(cuenta).filter((k) => k === 'todas' || cuenta[k]).map((k) =>
-      `<button class="filtro ${st.filtro === k ? 'sel' : ''}" data-f="${k}" style="--c:${COLOR[k] || '#1d2b20'}">${k === 'todas' ? '' : '<i></i>'}${k === 'todas' ? 'Todas' : TEXTO[k]} · ${cuenta[k]}</button>`).join('');
+    const cuenta = { todas: feats.length };
+    feats.forEach((f) => {
+      const causa = lecturaDe(f.properties.codigo)?.causa || 'Sin lectura';
+      cuenta[causa] = (cuenta[causa] || 0) + 1;
+    });
+    $('filtros-res').innerHTML = Object.keys(cuenta).map((k) =>
+      `<button class="filtro ${st.filtro === k ? 'sel' : ''}" data-f="${esc(k)}">${k === 'todas' ? 'Todas' : esc(k)} · ${cuenta[k]}</button>`).join('');
     $('filtros-res').querySelectorAll('.filtro').forEach((b) => (b.onclick = () => { st.filtro = b.dataset.f; renderLista(); }));
 
-    const lista = feats.filter((f) => st.filtro === 'todas' || clase(f.properties) === st.filtro)
-      .sort(ordenLista);
+    const lista = feats.filter((f) => {
+      if (st.filtro === 'todas') return true;
+      return (lecturaDe(f.properties.codigo)?.causa || 'Sin lectura') === st.filtro;
+    }).sort(ordenLista);
     $('lista').innerHTML = lista.length ? lista.map((f) => {
-      const p = f.properties, c = clase(p);
+      const p = f.properties;
+      const red = lecturaDe(p.codigo);
       const mini = p.con_imagen ? `style="background-image:url('${API}/alertas/${p.codigo}/imagen/despues.png')"` : '';
+      const chip = red
+        ? `<span class="chip" style="--c:${colorCausa(red.causa)};margin-top:5px">${esc(red.causa)} · ${Math.round(Number(red.probabilidad) * 100)} %</span>`
+        : '';
       return `<button class="item ${st.alerta === p.codigo ? 'sel' : ''}" data-c="${esc(p.codigo)}">
         <span class="miniatura" ${mini}>${p.con_imagen ? '' : '<i class="fas fa-satellite"></i>'}</span>
-        <span><strong>${esc(p.codigo)}</strong><small>${fecha(p.fecha_imagen)} · ${p.ambito === 'ZI' ? 'Zona de Influencia' : 'ACR'}${p.causa ? ' · ' + esc(p.causa) : ''}${p.con_foto ? ' · foto de campo' : ''}</small>
-        <span class="chip" style="--c:${COLOR[c]};margin-top:5px">${TEXTO[c]}</span></span>
+        <span><strong>${esc(p.codigo)}</strong><small>${fecha(p.fecha_imagen)} · ${p.ambito === 'ZI' ? 'Zona de Influencia' : 'ACR'}${p.con_imagen ? ' · con imagen' : ''}</small>
+        ${chip}</span>
         <span class="ha">${num(p.superficie_ha)}<small>ha</small></span></button>`;
     }).join('') : '<div class="vacio"><i class="fas fa-leaf"></i>Sin alertas con este filtro</div>';
     $('lista').querySelectorAll('.item').forEach((b) => {
@@ -2076,7 +2111,7 @@
       ['Causal', d.causa], ['Confiabilidad', d.confiabilidad], ['Tipo de bosque', d.tipo_bosque], ['Sector', d.sector],
       ['Coordenadas UTM', utmDe(d.lat, d.lon)], ['Fuente de detección', d.fuente],
       ['Escena antes', antes?.escenaId], ['Escena después', despues?.escenaId],
-    ].filter(([, v]) => v !== null && v !== undefined && v !== '');
+    ].filter(([k, v]) => v !== null && v !== undefined && v !== '' && k !== 'Causal' && k !== 'Confiabilidad');
     return filas.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
   }
 
@@ -2085,12 +2120,21 @@
     if (ed.capa) terminarEdicion();
     st.alerta = codigo;
     const [det, escenas] = await Promise.all([api(`/alertas/${codigo}`, fresco), api(`/alertas/${codigo}/evidencia`)]);
-    const d = det.properties, c = clase(d);
+    const d = det.properties;
     st.detalle = d; st.escenas = escenas; st.geomDetalle = det.geometry;
     $('ev-codigo').textContent = d.codigo_reporte || d.codigo;
     $('ev-sub').textContent = `${d.codigo_reporte ? d.codigo + ' · ' : ''}${d.acr_nombre} · ${d.region}`;
-    $('ev-chip').textContent = TEXTO[c];
-    $('ev-chip').style.setProperty('--c', COLOR[c]);
+    if ($('ev-chip')) $('ev-chip').hidden = true;
+    const red = lecturaDe(codigo);
+    if ($('ev-modelo-txt')) {
+      $('ev-modelo-txt').textContent = red
+        ? `${red.causa} · ${red.confiabilidad} · ${Math.round(Number(red.probabilidad) * 100)} %`
+        : 'Sin lectura de la red para esta alerta';
+      const dias = diasDesde(d.fecha_imagen);
+      $('ev-modelo-nota').textContent = red
+        ? `Lectura de esta alerta, sobre la imagen del ${fecha(d.fecha_imagen)}${dias == null ? '' : ` (${dias} días desde esa escena)`}. No decide la alerta.`
+        : 'Esta alerta no tiene recorte evaluado. La red no inventa una causa.';
+    }
     comparador($('ev-comparador'), escenas, det.geometry, codigo, d.fecha_imagen);
     const hayRecorte = escenas.some((e) => e.recorte);
     $('ev-escena').hidden = !hayRecorte;
@@ -2107,7 +2151,7 @@
     await iaEstado();
     pintarIa('ev-ia', codigo);
     cargarFotos(codigo);
-    const concl = d.conclusion || (d.estado === 'pendiente' ? 'Alerta pendiente de validación técnica: aún no tiene clasificación ni causal definitiva.' : null);
+    const concl = d.estado === 'pendiente' ? '' : (d.conclusion || '');
     $('ev-conclusion').hidden = !concl;
     $('ev-conclusion').textContent = concl || '';
     resaltar(codigo);

@@ -259,6 +259,11 @@ section { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .propuesta-red { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #e0c36a; background: #fff8e8; }
 .propuesta-red i { color: #8a6a12; font-size: 18px; margin-top: 2px; }
 .propuesta-red span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #8a6a12; }
+.modelo-foco { border-color: #9dceb0; background: #E7F6EC; }
+.modelo-foco i, .modelo-foco span { color: #00592F; }
+.modelo-foco b { font-size: 22px; color: #00592F; }
+.sigue { margin: 8px 0 0; padding-left: 18px; color: #12263A; font-size: 14px; }
+.sigue li { margin: 6px 0; }
 .propuesta-red b { display: block; font-size: 15px; margin: 2px 0; }
 .propuesta-red small { display: block; color: var(--gris); font-size: 12px; line-height: 1.35; }
 .propuesta-ia { border-color: #9dceb0; background: #E7F6EC; }
