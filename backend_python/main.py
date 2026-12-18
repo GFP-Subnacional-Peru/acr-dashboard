@@ -991,3 +991,11 @@ if _WWW_MAPAS.exists():
 
 if _FRONTEND_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(_FRONTEND_DIR / "assets")), name="assets")
+
+_OBS = _FRONTEND_DIR / "observatorio"
+if _OBS.exists():
+    app.mount(
+        "/observatorio-criterios-tecnicos",
+        StaticFiles(directory=str(_OBS), html=True),
+        name="observatorio",
+    )
